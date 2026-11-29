@@ -19,77 +19,89 @@
     </nav>
   </header>
 
-  <main class="container">
-    <section id="filters" class="section-block">
-      <h2>Фільтри</h2>
-      <form id="filter-form" class="filter-form">
-        <div class="filter-group">
-          <label for="search-pet">Пошук за назвою або породою:</label>
-          <input type="search" id="search-pet" name="search" placeholder="Наприклад, Неон або Мейн-кун">
+  <div class="layout">
+    <main class="main-content">
+      <section id="filters" class="section-block">
+        <h2>Фільтри</h2>
+        <form id="filter-form" class="filter-form">
+          <div class="filter-group">
+            <label for="search-pet">Пошук за назвою або породою:</label>
+            <input type="search" id="search-pet" name="search" placeholder="Наприклад, Неон або Мейн-кун">
+          </div>
+
+          <div class="filter-group">
+            <label for="species-select">Вид тварини:</label>
+            <select id="species-select" name="species">
+              <option value="all">Усі види</option>
+              <option value="cat">Коти</option>
+              <option value="dog">Собаки</option>
+              <option value="fish">Акваріумні риби</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="size-select">Розмір:</label>
+            <select id="size-select" name="size">
+              <option value="all">Будь-який розмір</option>
+              <option value="small">Малий</option>
+              <option value="medium">Середній</option>
+              <option value="large">Великий</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">Застосувати фільтри</button>
+        </form>
+      </section>
+
+      <section id="animals" class="section-block">
+        <h2>Тварини</h2>
+
+        <div class="cards">
+          <article id="cats" class="card" data-species="cat" data-size="large">
+            <img class="pet-avatar" src="assets/img/maine-coon.jpg" alt="Кіт породи Мейн-кун із пухнастим хвостом">
+            <h3>Мейн-кун (Барсік)</h3>
+            <p><strong>Вид:</strong> Кіт</p>
+            <p><strong>Розмір:</strong> Великий</p>
+            <p>Дружелюбний та спокійний кіт, добре ладнає з дітьми.</p>
+          </article>
+
+          <article id="dogs" class="card" data-species="dog" data-size="medium">
+            <img class="pet-avatar" src="assets/img/corgi.jpg" alt="Рудий собака породи Вельш-коргі пемброк">
+            <h3>Вельш-коргі пемброк (Рекс)</h3>
+            <p><strong>Вид:</strong> Собака</p>
+            <p><strong>Розмір:</strong> Середній</p>
+            <p>Активний та розумний компаньйон, потребує щоденних прогулянок.</p>
+          </article>
+
+          <article id="fish" class="card" data-species="fish" data-size="small">
+            <img class="pet-avatar" src="assets/img/neon-tetra.jpg" alt="Зграйка акваріумних рибок Неон блакитний">
+            <h3>Неон блакитний</h3>
+            <p><strong>Вид:</strong> Акваріумна риба</p>
+            <p><strong>Розмір:</strong> Малий (до 4 см)</p>
+            <p>Миролюбна зграйна рибка для прісноводного акваріума.</p>
+          </article>
+
+          <article class="card" data-species="fish" data-size="small">
+            <img class="pet-avatar" src="assets/img/betta.jpg" alt="Акваріумна рибка Півник синій вуалевий">
+            <h3>Бійцівська рибка (Півник)</h3>
+            <p><strong>Вид:</strong> Акваріумна риба</p>
+            <p><strong>Розмір:</strong> Малий (до 6 см)</p>
+            <p>Яскрава акваріумна рибка, невибаглива до аерації води.</p>
+          </article>
         </div>
+      </section>
+    </main>
 
-        <div class="filter-group">
-          <label for="species-select">Вид тварини:</label>
-          <select id="species-select" name="species">
-            <option value="all">Усі види</option>
-            <option value="cat">Коти</option>
-            <option value="dog">Собаки</option>
-            <option value="fish">Акваріумні риби</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="size-select">Розмір:</label>
-          <select id="size-select" name="size">
-            <option value="all">Будь-який розмір</option>
-            <option value="small">Малий</option>
-            <option value="medium">Середній</option>
-            <option value="large">Великий</option>
-          </select>
-        </div>
-
-        <button type="submit" class="btn-primary">Застосувати фільтри</button>
-      </form>
-    </section>
-
-    <section id="animals" class="section-block">
-      <h2>Тварини</h2>
-
-      <article id="cats" class="card" data-species="cat" data-size="large">
-        <img class="pet-avatar" src="assets/img/maine-coon.jpg" alt="Кіт породи Мейн-кун із пухнастим хвостом">
-        <h3>Мейн-кун (Барсік)</h3>
-        <p><strong>Вид:</strong> Кіт</p>
-        <p><strong>Розмір:</strong> Великий</p>
-        <p>Дружелюбний та спокійний кіт, добре ладнає з дітьми.</p>
-      </article>
-
-      <article id="dogs" class="card" data-species="dog" data-size="medium">
-        <img class="pet-avatar" src="assets/img/corgi.jpg" alt="Рудий собака породи Вельш-коргі пемброк">
-        <h3>Вельш-коргі пемброк (Рекс)</h3>
-        <p><strong>Вид:</strong> Собака</p>
-        <p><strong>Розмір:</strong> Середній</p>
-        <p>Активний та розумний компаньйон, потребує щоденних прогулянок.</p>
-      </article>
-
-      <article id="fish" class="card" data-species="fish" data-size="small">
-        <img class="pet-avatar" src="assets/img/neon-tetra.jpg" alt="Зграйка акваріумних рибок Неон блакитний">
-        <h3>Неон блакитний</h3>
-        <p><strong>Вид:</strong> Акваріумна риба</p>
-        <p><strong>Розмір:</strong> Малий (до 4 см)</p>
-        <p>Миролюбна зграйна рибка для прісноводного акваріума.</p>
-      </article>
-    </section>
-  </main>
-
-  <aside id="care-details" class="care-panel">
-    <h2>Деталі догляду за обраною твариною</h2>
-    <p><strong>Обрана тварина:</strong> Неон блакитний</p>
-    <ul>
-      <li><strong>Температура води:</strong> 21–24 &deg;C</li>
-      <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
-      <li><strong>Годування:</strong> дрібний сухий або заморожений корм 1–2 рази на день</li>
-    </ul>
-  </aside>
+    <aside id="care-details" class="care-panel">
+      <h2>Деталі догляду за обраною твариною</h2>
+      <p><strong>Обрана тварина:</strong> Неон блакитний</p>
+      <ul>
+        <li><strong>Температура води:</strong> 21–24 &deg;C</li>
+        <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
+        <li><strong>Годування:</strong> дрібний сухий або заморожений корм 1–2 рази на день</li>
+      </ul>
+    </aside>
+  </div>
 
   <footer class="site-footer">
     <p>Навчальний проєкт «Каталог тварин» &middot; Варіант №12 &middot; Степанець Володимир, 2026</p>
