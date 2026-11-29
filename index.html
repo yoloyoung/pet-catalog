@@ -8,15 +8,92 @@
 </head>
 <body>
 
-  <!-- Шапка з навігацією та пошуком -->
+  <header>
+    <h1>Каталог тварин</h1>
+    <nav aria-label="Навігація за видами тварин">
+      <a href="#animals">Усі тварини</a>
+      <a href="#cats">Коти</a>
+      <a href="#dogs">Собаки</a>
+      <a href="#fish">Акваріумні риби</a>
+      <a href="#care-details">Догляд</a>
+    </nav>
+  </header>
 
-  <!-- Блок фільтрів за видом/розміром -->
+  <main>
+    <section id="filters">
+      <h2>Фільтри</h2>
+      <form id="filter-form">
+        <div>
+          <label for="search-pet">Пошук за назвою або породою:</label>
+          <input type="search" id="search-pet" name="search" placeholder="Наприклад, Неон або Мейн-кун">
+        </div>
 
-  <!-- Список карток тварин -->
+        <div>
+          <label for="species-select">Вид тварини:</label>
+          <select id="species-select" name="species">
+            <option value="all">Усі види</option>
+            <option value="cat">Коти</option>
+            <option value="dog">Собаки</option>
+            <option value="fish">Акваріумні риби</option>
+          </select>
+        </div>
 
-  <!-- Блок деталей обраної тварини (догляд) -->
+        <div>
+          <label for="size-select">Розмір:</label>
+          <select id="size-select" name="size">
+            <option value="all">Будь-який розмір</option>
+            <option value="small">Малий</option>
+            <option value="medium">Середній</option>
+            <option value="large">Великий</option>
+          </select>
+        </div>
 
-  <!-- Підвал -->
+        <button type="submit">Застосувати фільтри</button>
+      </form>
+    </section>
+
+    <section id="animals">
+      <h2>Тварини</h2>
+
+      <article id="cats" data-species="cat" data-size="large">
+        <img src="assets/img/maine-coon.jpg" alt="Кіт породи Мейн-кун із пухнастим хвостом">
+        <h3>Мейн-кун (Барсік)</h3>
+        <p><strong>Вид:</strong> Кіт</p>
+        <p><strong>Розмір:</strong> Великий</p>
+        <p>Дружелюбний та спокійний кіт, добре ладнає з дітьми.</p>
+      </article>
+
+      <article id="dogs" data-species="dog" data-size="medium">
+        <img src="assets/img/corgi.jpg" alt="Рудий собака породи Вельш-коргі пемброк">
+        <h3>Вельш-коргі пемброк (Рекс)</h3>
+        <p><strong>Вид:</strong> Собака</p>
+        <p><strong>Розмір:</strong> Середній</p>
+        <p>Активний та розумний компаньйон, потребує щоденних прогулянок.</p>
+      </article>
+
+      <article id="fish" data-species="fish" data-size="small">
+        <img src="assets/img/neon-tetra.jpg" alt="Зграйка акваріумних рибок Неон блакитний">
+        <h3>Неон блакитний</h3>
+        <p><strong>Вид:</strong> Акваріумна риба</p>
+        <p><strong>Розмір:</strong> Малий (до 4 см)</p>
+        <p>Миролюбна зграйна рибка для прісноводного акваріума.</p>
+      </article>
+    </section>
+  </main>
+
+  <aside id="care-details">
+    <h2>Деталі догляду за обраною твариною</h2>
+    <p><strong>Обрана тварина:</strong> Неон блакитний</p>
+    <ul>
+      <li><strong>Температура води:</strong> 21–24 &deg;C</li>
+      <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
+      <li><strong>Годування:</strong> дрібний сухий або заморожений корм 1–2 рази на день</li>
+    </ul>
+  </aside>
+
+  <footer>
+    <p>Навчальний проєкт «Каталог тварин» &middot; Варіант №12 &middot; Степанець Володимир, 2026</p>
+  </footer>
 
   <script src="js/app.js"></script>
 </body>
