@@ -1,3 +1,32 @@
+/* ==========================================================================
+   ОБҐРУНТУВАННЯ ДИЗАЙН-РІШЕНЬ (Практична робота №5, Варіант №12)
+   Нечітка вимога: «має виглядати доброзичливо й затишно».
+   1. Колірна схема (60-30-10): 60% теплий кремовий фон (#FFFDF5),
+      30% білі картки (#FFFFFF) та м'який трав'яний блок догляду (#ECFDF5),
+      10% природний темно-зелений (#1B5E20) і теплий медовий акцент (#F59E0B).
+   2. Округлені форми: великі радіуси заокруглення (16px для карток і блоків,
+      12px для медіа-заглушок, 9999px для бейджів) прибирають гострі кути
+      і створюють м'яке, затишне візуальне сприйняття.
+   3. Типографіка: округлий шрифт Nunito для заголовків у поєднанні з чистим
+      Inter для тексту та збільшеним міжрядковим інтервалом (1.55).
+   4. Усі текстові пари перевірені за WCAG AA (контраст >= 4.5:1).
+   ========================================================================== */
+
+:root {
+  --bg-page: #fffdf5;          /* 60% — теплий кремовий фон */
+  --bg-surface: #ffffff;       /* 30% — фон карток та форми */
+  --bg-care: #ecfdf5;          /* 30% — затишний м'ятний фон панелі догляду */
+  --primary: #1b5e20;          /* 10% — природний зелений (контраст з білим 8.1:1) */
+  --primary-hover: #144517;
+  --accent-warm: #f59e0b;      /* 10% — теплий медово-бурштиновий акцент */
+  --text-main: #1f2937;        /* основний текст (контраст з #fffdf5 — 14.3:1) */
+  --text-muted: #4b5563;       /* другорядний текст (контраст 7.3:1) */
+  --border-soft: #fde68a;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-pill: 9999px;
+}
+
 /* Глобальний reset та box-sizing */
 *,
 *::before,
@@ -12,212 +41,291 @@ img {
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: #1f2937;
-  background-color: #fefce8;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 1rem; /* 16px */
+  line-height: 1.55;
+  color: var(--text-main);
+  background-color: var(--bg-page);
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Nunito", Georgia, sans-serif;
+  line-height: 1.25;
 }
 
 /* =========================================
    1. МОБІЛЬНИЙ ВАРІАНТ (базові стилі, <600px)
    ========================================= */
 
-/* Шапка та навігація (Flexbox: стовпчик на мобільному) */
 .site-header {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: linear-gradient(135deg, #2e7d32, #43a047);
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
   color: #ffffff;
-  padding: 18px 16px;
-  border-bottom: 4px solid #facc15;
+  padding: 20px 16px;
+  border-bottom: 4px solid var(--accent-warm);
 }
 
 .site-header h1 {
   margin: 0;
-  font-size: 1.65rem;
-  font-weight: 700;
+  font-size: 1.75rem; /* 28px */
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .main-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .main-nav a {
-  color: #fefce8;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.1);
+  font-size: 0.95rem;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.14);
+  transition: background-color 0.2s ease;
 }
 
 .main-nav a:hover {
-  background-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.28);
 }
 
-/* Основний макет (1 колонка на мобільному: aside під main) */
+/* Основний макет */
 .layout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: 28px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 20px 16px;
+  padding: 24px 16px;
 }
 
 .section-block {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
 .section-block h2 {
-  color: #1b5e20;
-  font-size: 1.35rem;
-  margin: 0 0 14px 0;
+  color: var(--primary);
+  font-size: 1.375rem; /* 22px */
+  font-weight: 800;
+  margin: 0 0 16px 0;
   padding-bottom: 8px;
   border-bottom: 2px solid #bbf7d0;
 }
 
-/* Форма фільтрів (Flexbox: стовпчик на мобільному) */
+/* Форма фільтрів */
 .filter-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  background-color: #ffffff;
+  gap: 14px;
+  background-color: var(--bg-surface);
   border: 1px solid #d9f99d;
-  border-radius: 10px;
-  padding: 16px;
-  box-shadow: 0 2px 6px rgba(46, 125, 50, 0.08);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(27, 94, 32, 0.06);
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .filter-group label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #166534;
+  color: var(--primary);
 }
 
 .filter-group input,
 .filter-group select {
   width: 100%;
-  padding: 9px 12px;
+  padding: 10px 14px;
+  font-family: inherit;
   font-size: 0.95rem;
-  border: 1px solid #86efac;
-  border-radius: 6px;
-  background-color: #fefce8;
-  color: #1f2937;
+  border: 1.5px solid #86efac;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-page);
+  color: var(--text-main);
 }
 
 .filter-group input:focus,
 .filter-group select:focus {
   outline: none;
-  border-color: #2e7d32;
+  border-color: var(--primary);
+  background-color: #ffffff;
 }
 
 .btn-primary {
   width: 100%;
-  padding: 10px 18px;
+  padding: 11px 20px;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #ffffff;
-  background-color: #2e7d32;
-  border: 1px solid #1b5e20;
-  border-radius: 6px;
+  color: #ffffff; /* контраст з #1b5e20 = 8.1:1 */
+  background-color: var(--primary);
+  border: none;
+  border-radius: var(--radius-md);
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .btn-primary:hover {
-  background-color: #1b5e20;
+  background-color: var(--primary-hover);
 }
 
-/* Сітка карток тварин (Grid: 1 колонка на мобільному) */
+/* Сітка карток тварин */
 .cards {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 20px;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
-  border: 1px solid #fde047;
-  border-radius: 10px;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-lg);
   padding: 18px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .card:hover {
-  border-color: #43a047;
+  border-color: #2e7d32;
+  transform: translateY(-2px);
+}
+
+/* ЧІТКА ВИМОГА 1: фіксоване співвідношення сторін фото/заглушки (4:3) */
+.pet-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: #fef3c7;
+  border: 2px solid #fde68a;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .pet-avatar {
-  display: block;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  background-color: #fef08a;
-  border: 3px solid #43a047;
-  padding: 4px;
-  margin-bottom: 12px;
-  font-size: 0.75rem;
+  display: block;
+  font-size: 0.85rem;
+  color: #78350f;
   text-align: center;
-  color: #166534;
+  padding: 8px;
+}
+
+/* Рядок метаданих картки: вид тварини + бейдж розміру */
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* ЧІТКА ВИМОГА 2: підпис виду шрифтом мінімум 14px (тут 15px) */
+.pet-species {
+  font-size: 0.9375rem; /* 15px >= 14px */
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* ДЕТАЛЬ ВАРІАНТА: розмір тварини позначений кольоровим бейджем (контраст >= 4.5:1) */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem; /* 14px */
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.badge--small {
+  background-color: #dbeafe;
+  color: #1e40af; /* контраст 7.3:1 */
+}
+
+.badge--medium {
+  background-color: #fef3c7;
+  color: #92400e; /* контраст 6.6:1 */
+}
+
+.badge--large {
+  background-color: #dcfce7;
+  color: #166534; /* контраст 6.8:1 */
 }
 
 .card h3 {
   margin: 0 0 8px 0;
-  font-size: 1.2rem;
+  font-size: 1.25rem; /* 20px */
+  font-weight: 800;
   color: #14532d;
 }
 
-.card p {
-  margin: 4px 0;
+.pet-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 65ch;
 }
 
-/* Блок догляду (aside) */
+/* Панель догляду (aside) */
 .care-panel {
-  background-color: #ecfdf5;
-  border: 1px solid #2e7d32;
-  border-left: 6px solid #2e7d32;
-  border-radius: 10px;
-  padding: 20px;
+  background-color: var(--bg-care);
+  border: 1.5px solid #86efac;
+  border-left: 6px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 22px;
   align-self: start;
+  box-shadow: 0 4px 12px rgba(27, 94, 32, 0.06);
 }
 
 .care-panel h2 {
   margin: 0 0 12px 0;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
+  font-weight: 800;
   color: #14532d;
 }
 
+.care-title {
+  margin: 0 0 10px 0;
+  color: var(--text-main);
+}
+
 .care-panel ul {
-  margin: 10px 0 0 0;
+  margin: 0;
   padding-left: 20px;
 }
 
 .care-panel li {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  color: var(--text-main);
 }
 
 /* Підвал (footer) */
 .site-footer {
   background-color: #f3f4f6;
-  border-top: 1px solid #d1d5db;
-  padding: 16px 24px;
+  border-top: 1px solid #e5e7eb;
+  padding: 18px 24px;
   text-align: center;
-  font-size: 0.875rem;
-  color: #4b5563;
+  font-size: 0.875rem; /* 14px */
+  color: #374151; /* контраст 9.6:1 */
 }
 
 .site-footer p {
@@ -233,26 +341,20 @@ body {
   }
 
   .site-header h1 {
-    font-size: 1.85rem;
+    font-size: 2rem; /* 32px */
   }
 
-  /* Навігація переходить у горизонтальний рядок */
   .main-nav {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 10px;
   }
 
-  .main-nav a {
-    background-color: transparent;
-  }
-
-  /* Форма фільтрів переходить у рядок з переносом */
   .filter-form {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 12px;
+    gap: 14px;
   }
 
   .filter-group {
@@ -263,7 +365,6 @@ body {
     width: auto;
   }
 
-  /* Сітка карток тварин: 2 колонки */
   .cards {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -281,7 +382,7 @@ body {
   }
 
   .site-header h1 {
-    font-size: 2rem;
+    font-size: 2.25rem; /* 36px */
   }
 
   .layout {
@@ -291,12 +392,11 @@ body {
   }
 
   .section-block h2 {
-    font-size: 1.5rem;
+    font-size: 1.5rem; /* 24px */
   }
 
-  /* Сітка карток тварин: 4 колонки */
   .cards {
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
 }

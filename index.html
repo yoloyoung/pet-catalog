@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Каталог тварин</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -58,35 +61,51 @@
 
         <div class="cards">
           <article id="cats" class="card" data-species="cat" data-size="large">
-            <img class="pet-avatar" src="assets/img/maine-coon.jpg" alt="Кіт породи Мейн-кун із пухнастим хвостом">
+            <div class="pet-media">
+              <img class="pet-avatar" src="assets/img/maine-coon.jpg" alt="Кіт породи Мейн-кун із пухнастим хвостом">
+            </div>
+            <div class="card-meta">
+              <span class="pet-species">Кіт</span>
+              <span class="badge badge--large">Великий</span>
+            </div>
             <h3>Мейн-кун (Барсік)</h3>
-            <p><strong>Вид:</strong> Кіт</p>
-            <p><strong>Розмір:</strong> Великий</p>
-            <p>Дружелюбний та спокійний кіт, добре ладнає з дітьми.</p>
+            <p class="pet-desc">Дружелюбний та спокійний кіт, добре ладнає з дітьми.</p>
           </article>
 
           <article id="dogs" class="card" data-species="dog" data-size="medium">
-            <img class="pet-avatar" src="assets/img/corgi.jpg" alt="Рудий собака породи Вельш-коргі пемброк">
+            <div class="pet-media">
+              <img class="pet-avatar" src="assets/img/corgi.jpg" alt="Рудий собака породи Вельш-коргі пемброк">
+            </div>
+            <div class="card-meta">
+              <span class="pet-species">Собака</span>
+              <span class="badge badge--medium">Середній</span>
+            </div>
             <h3>Вельш-коргі пемброк (Рекс)</h3>
-            <p><strong>Вид:</strong> Собака</p>
-            <p><strong>Розмір:</strong> Середній</p>
-            <p>Активний та розумний компаньйон, потребує щоденних прогулянок.</p>
+            <p class="pet-desc">Активний та розумний компаньйон, потребує щоденних прогулянок.</p>
           </article>
 
           <article id="fish" class="card" data-species="fish" data-size="small">
-            <img class="pet-avatar" src="assets/img/neon-tetra.jpg" alt="Зграйка акваріумних рибок Неон блакитний">
+            <div class="pet-media">
+              <img class="pet-avatar" src="assets/img/neon-tetra.jpg" alt="Зграйка акваріумних рибок Неон блакитний">
+            </div>
+            <div class="card-meta">
+              <span class="pet-species">Акваріумна риба</span>
+              <span class="badge badge--small">Малий</span>
+            </div>
             <h3>Неон блакитний</h3>
-            <p><strong>Вид:</strong> Акваріумна риба</p>
-            <p><strong>Розмір:</strong> Малий (до 4 см)</p>
-            <p>Миролюбна зграйна рибка для прісноводного акваріума.</p>
+            <p class="pet-desc">Миролюбна зграйна рибка для прісноводного акваріума (до 4 см).</p>
           </article>
 
           <article class="card" data-species="fish" data-size="small">
-            <img class="pet-avatar" src="assets/img/betta.jpg" alt="Акваріумна рибка Півник синій вуалевий">
+            <div class="pet-media">
+              <img class="pet-avatar" src="assets/img/betta.jpg" alt="Акваріумна рибка Півник синій вуалевий">
+            </div>
+            <div class="card-meta">
+              <span class="pet-species">Акваріумна риба</span>
+              <span class="badge badge--small">Малий</span>
+            </div>
             <h3>Бійцівська рибка (Півник)</h3>
-            <p><strong>Вид:</strong> Акваріумна риба</p>
-            <p><strong>Розмір:</strong> Малий (до 6 см)</p>
-            <p>Яскрава акваріумна рибка, невибаглива до аерації води.</p>
+            <p class="pet-desc">Яскрава акваріумна рибка (до 6 см), невибаглива до аерації води.</p>
           </article>
         </div>
       </section>
@@ -94,7 +113,7 @@
 
     <aside id="care-details" class="care-panel">
       <h2>Деталі догляду за обраною твариною</h2>
-      <p><strong>Обрана тварина:</strong> Неон блакитний</p>
+      <p class="care-title"><strong>Обрана тварина:</strong> Неон блакитний</p>
       <ul>
         <li><strong>Температура води:</strong> 21–24 &deg;C</li>
         <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
