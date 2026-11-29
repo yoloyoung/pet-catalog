@@ -1,1 +1,198 @@
-/* Базові стилі для проєкту "Каталог тварин" */
+/* Глобальний reset та box-sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1f2937;
+  background-color: #fefce8;
+}
+
+/* Шапка сайту */
+.site-header {
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  color: #ffffff;
+  padding: 24px 32px;
+  border-bottom: 4px solid #facc15;
+}
+
+.site-header h1 {
+  margin: 0 0 12px 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.main-nav a {
+  display: inline-block;
+  color: #fefce8;
+  text-decoration: none;
+  font-weight: 600;
+  margin-right: 18px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.main-nav a:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* Основний контейнер та секції */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.section-block {
+  margin-bottom: 32px;
+}
+
+.section-block h2 {
+  color: #1b5e20;
+  font-size: 1.5rem;
+  margin: 0 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #bbf7d0;
+}
+
+/* Форма фільтрів (Варіант 12: padding, margin-right 12px між сусідніми полями) */
+.filter-form {
+  background-color: #ffffff;
+  border: 1px solid #d9f99d;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 2px 6px rgba(46, 125, 50, 0.08);
+}
+
+.filter-group {
+  display: inline-block;
+  vertical-align: bottom;
+  margin-right: 12px;
+  margin-bottom: 10px;
+}
+
+.filter-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #166534;
+  margin-bottom: 4px;
+}
+
+.filter-group input,
+.filter-group select {
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  background-color: #fefce8;
+  color: #1f2937;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+  outline: none;
+  border-color: #2e7d32;
+}
+
+.btn-primary {
+  padding: 9px 18px;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2e7d32;
+  border: 1px solid #1b5e20;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: #1b5e20;
+}
+
+/* Картки тварин (Варіант 12: кругле зображення-заглушка border-radius 50%, padding, border-radius картки 10px) */
+.card {
+  background-color: #ffffff;
+  border: 1px solid #fde047;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card:hover {
+  border-color: #43a047;
+}
+
+.pet-avatar {
+  display: block;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #fef08a;
+  border: 3px solid #43a047;
+  padding: 4px;
+  margin-bottom: 12px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: #166534;
+}
+
+.card h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  color: #14532d;
+}
+
+.card p {
+  margin: 4px 0;
+}
+
+/* Блок догляду (aside: рамка border 1px, padding, відмінний фон) */
+.care-panel {
+  max-width: 928px;
+  margin: 0 auto 32px auto;
+  background-color: #ecfdf5;
+  border: 1px solid #2e7d32;
+  border-left: 6px solid #2e7d32;
+  border-radius: 10px;
+  padding: 20px 24px;
+}
+
+.care-panel h2 {
+  margin: 0 0 12px 0;
+  font-size: 1.3rem;
+  color: #14532d;
+}
+
+.care-panel ul {
+  margin: 10px 0 0 0;
+  padding-left: 20px;
+}
+
+.care-panel li {
+  margin-bottom: 6px;
+}
+
+/* Підвал (footer) */
+.site-footer {
+  background-color: #f3f4f6;
+  border-top: 1px solid #d1d5db;
+  padding: 16px 24px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.site-footer p {
+  margin: 0;
+}
