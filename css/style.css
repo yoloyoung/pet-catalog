@@ -120,7 +120,7 @@ h3 {
   border-bottom: 2px solid #bbf7d0;
 }
 
-/* Форма фільтрів */
+/* Форма фільтрів та додавання */
 .filter-form {
   display: flex;
   flex-direction: column;
@@ -177,8 +177,15 @@ h3 {
   transition: background-color 0.2s ease;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: var(--primary-hover);
+}
+
+/* Лічильник тварин (ПР-7) */
+.pets-summary {
+  margin: 0 0 16px 0;
+  font-weight: 600;
+  color: var(--primary);
 }
 
 /* Сітка карток тварин */
@@ -196,12 +203,39 @@ h3 {
   border-radius: var(--radius-lg);
   padding: 18px;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.08);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .card:hover {
   border-color: #2e7d32;
   transform: translateY(-2px);
+}
+
+.card.young {
+  border-color: #93c5fd;
+}
+
+.card.adult {
+  border-color: var(--border-soft);
+}
+
+/* Інтерактивний стан «Обране» для компонента PetCard (Практична робота №10) */
+.card.is-favorite {
+  border-color: var(--accent-warm);
+  background-color: #fffbeb;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+}
+
+.favorite-tag {
+  margin: 0 0 8px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.favorite-tag--active {
+  color: #92400e;
 }
 
 /* ЧІТКА ВИМОГА 1: фіксоване співвідношення сторін фото/заглушки (4:3) */
@@ -241,6 +275,7 @@ h3 {
 
 /* ЧІТКА ВИМОГА 2: підпис виду шрифтом мінімум 14px (тут 15px) */
 .pet-species {
+  margin: 0;
   font-size: 0.9375rem; /* 15px >= 14px */
   font-weight: 600;
   color: var(--primary);
@@ -318,6 +353,74 @@ h3 {
   color: var(--text-main);
 }
 
+/* Віджет Dog CEO API у бічній панелі (Практична робота №9) */
+.panel-divider {
+  border: none;
+  border-top: 1px solid #86efac;
+  margin: 18px 0;
+}
+
+.api-widget h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #14532d;
+}
+
+.api-status {
+  margin: 0 0 10px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.api-error {
+  margin: 0 0 12px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.api-caption {
+  margin: 0 0 12px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.api-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-secondary {
+  padding: 11px 16px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: #ffffff;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #dcfce7;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Підвал (footer) */
 .site-footer {
   background-color: #f3f4f6;
@@ -330,27 +433,6 @@ h3 {
 
 .site-footer p {
   margin: 0;
-}
-
-.pets-summary {
-  margin: 0 0 16px 0;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.pet-species {
-  margin: 0; /* скидаємо стандартний margin тегу <p> */
-  font-size: 0.9375rem; /* 15px >= 14px */
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.card.young {
-  border-color: #93c5fd;
-}
-
-.card.adult {
-  border-color: var(--border-soft);
 }
 
 /* =========================================
@@ -380,6 +462,10 @@ h3 {
 
   .filter-group {
     flex: 1 1 180px;
+  }
+
+  .filter-group--full {
+    flex: 1 1 100%;
   }
 
   .btn-primary {
@@ -419,11 +505,5 @@ h3 {
   .cards {
     grid-template-columns: repeat(4, 1fr);
     gap: 18px;
-  }
-}
-
-@media (min-width: 600px) {
-  .filter-group--full {
-    flex: 1 1 100%;
   }
 }
