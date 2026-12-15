@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Каталог тварин</title>
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
@@ -59,9 +60,11 @@
 
       <section id="animals" class="section-block">
         <h2>Тварини</h2>
+        <p id="pets-count" class="pets-summary">Усього тварин у каталозі: 0</p>
 
-        <div class="cards">
-          <article id="cats" class="card" data-species="cat" data-size="large">
+        <div id="pets-list" class="cards">
+          <!-- Статичний приклад картки (видаляється програмно в js/app.js) -->
+          <article class="card static-placeholder" data-species="cat" data-size="large">
             <div class="pet-media">
               <img class="pet-avatar" src="assets/img/maine-coon.jpg" alt="Кіт породи Мейн-кун із пухнастим хвостом">
             </div>
@@ -71,42 +74,6 @@
             </div>
             <h3>Мейн-кун (Барсік)</h3>
             <p class="pet-desc">Дружелюбний та спокійний кіт, добре ладнає з дітьми.</p>
-          </article>
-
-          <article id="dogs" class="card" data-species="dog" data-size="medium">
-            <div class="pet-media">
-              <img class="pet-avatar" src="assets/img/corgi.jpg" alt="Рудий собака породи Вельш-коргі пемброк">
-            </div>
-            <div class="card-meta">
-              <span class="pet-species">Собака</span>
-              <span class="badge badge--medium">Середній</span>
-            </div>
-            <h3>Вельш-коргі пемброк (Рекс)</h3>
-            <p class="pet-desc">Активний та розумний компаньйон, потребує щоденних прогулянок.</p>
-          </article>
-
-          <article id="fish" class="card" data-species="fish" data-size="small">
-            <div class="pet-media">
-              <img class="pet-avatar" src="assets/img/neon-tetra.jpg" alt="Зграйка акваріумних рибок Неон блакитний">
-            </div>
-            <div class="card-meta">
-              <span class="pet-species">Акваріумна риба</span>
-              <span class="badge badge--small">Малий</span>
-            </div>
-            <h3>Неон блакитний</h3>
-            <p class="pet-desc">Миролюбна зграйна рибка для прісноводного акваріума (до 4 см).</p>
-          </article>
-
-          <article class="card" data-species="fish" data-size="small">
-            <div class="pet-media">
-              <img class="pet-avatar" src="assets/img/betta.jpg" alt="Акваріумна рибка Півник синій вуалевий">
-            </div>
-            <div class="card-meta">
-              <span class="pet-species">Акваріумна риба</span>
-              <span class="badge badge--small">Малий</span>
-            </div>
-            <h3>Бійцівська рибка (Півник)</h3>
-            <p class="pet-desc">Яскрава акваріумна рибка (до 6 см), невибаглива до аерації води.</p>
           </article>
         </div>
       </section>

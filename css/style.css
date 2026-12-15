@@ -332,6 +332,27 @@ h3 {
   margin: 0;
 }
 
+.pets-summary {
+  margin: 0 0 16px 0;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.pet-species {
+  margin: 0; /* скидаємо стандартний margin тегу <p> */
+  font-size: 0.9375rem; /* 15px >= 14px */
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.card.young {
+  border-color: #93c5fd;
+}
+
+.card.adult {
+  border-color: var(--border-soft);
+}
+
 /* =========================================
    2. ПЛАНШЕТ (@media min-width: 600px)
    ========================================= */
