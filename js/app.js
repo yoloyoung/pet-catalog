@@ -1,5 +1,18 @@
 // Перевірка підключення скрипта
-console.log('js/app.js підключено (Практична робота №7)');
+console.log('js/app.js підключено (Практична робота №8)');
+
+// Словники підписів для видів та розмірів тварин
+const SPECIES_LABELS = {
+  cat: 'Кіт',
+  dog: 'Собака',
+  fish: 'Акваріумна риба'
+};
+
+const SIZE_LABELS = {
+  small: 'Малий',
+  medium: 'Середній',
+  large: 'Великий'
+};
 
 // Дані каталогу тварин (Варіант №12)
 const pets = [
@@ -49,11 +62,23 @@ const pets = [
   }
 ];
 
-// Вибір контейнера списку та підсумкового елемента поза списком
+// Елементи DOM для списку, лічильника, форми додавання та фільтрів
 const listContainer = document.querySelector('#pets-list');
 const petsCountEl = document.querySelector('#pets-count');
 
-// Крок 2: програмне видалення статичної картки-заглушки з HTML
+const addPetForm = document.querySelector('#add-pet-form');
+const nameInput = document.querySelector('#pet-name');
+const speciesInput = document.querySelector('#pet-species');
+const ageInput = document.querySelector('#pet-age');
+const sizeInput = document.querySelector('#pet-size');
+const descInput = document.querySelector('#pet-desc');
+
+const filterForm = document.querySelector('#filter-form');
+const searchFilterInput = document.querySelector('#search-pet');
+const speciesFilterSelect = document.querySelector('#species-select');
+const sizeFilterSelect = document.querySelector('#size-select');
+
+// Програмне видалення статичної картки-заглушки з HTML
 const staticPlaceholder = document.querySelector('.static-placeholder');
 if (staticPlaceholder) {
   staticPlaceholder.remove();
@@ -75,7 +100,7 @@ function renderPets(petsList) {
     card.dataset.species = pet.speciesCode;
     card.dataset.size = pet.size;
 
-    // Умовний клас за віком (young або adult) згідно з варіантом 12
+    // Умовний клас за віком (young або adult)
     const isYoung = pet.ageYears < 1.5;
     card.classList.add(isYoung ? 'young' : 'adult');
 
@@ -115,11 +140,93 @@ function renderPets(petsList) {
     listContainer.append(card);
   });
 
-  // Оновлення вмісту вже наявного підсумкового елемента поза списком
   if (petsCountEl) {
-    petsCountEl.textContent = `Усього тварин у каталозі: ${petsList.length}`;
+    petsCountEl.textContent = `Показано тварин: ${petsList.length} із ${pets.length}`;
   }
 }
+
+// Фільтрує масив тварин за обраним видом, розміром та пошуковим запитом
+function applyFilters() {
+  const selectedSpecies = speciesFilterSelect.value;
+  const selectedSize = sizeFilterSelect.value;
+  const searchQuery = searchFilterInput.value.trim().toLowerCase();
+
+  const filteredPets = pets.filter(pet => {
+    const matchesSpecies = selectedSpecies === 'all' || pet.speciesCode === selectedSpecies;
+    const matchesSize = selectedSize === 'all' || pet.size === selectedSize;
+    const matchesSearch =
+      searchQuery === '' ||
+      pet.name.toLowerCase().includes(searchQuery) ||
+      pet.description.toLowerCase().includes(searchQuery);
+
+    return matchesSpecies && matchesSize && matchesSearch;
+  });
+
+  renderPets(filteredPets);
+}
+
+// Додаткова клієнтська валідація віку тварини (0..50 років) при введенні
+ageInput.addEventListener('input', () => {
+  if (ageInput.value === '') {
+    ageInput.setCustomValidity('');
+    return;
+  }
+
+  const ageValue = Number(ageInput.value);
+  if (Number.isNaN(ageValue) || ageValue < 0) {
+    ageInput.setCustomValidity('Вік тварини не може бути від’ємним.');
+  } else if (ageValue > 50) {
+    ageInput.setCustomValidity('Вкажіть реалістичний вік тварини (не більше 50 років).');
+  } else {
+    ageInput.setCustomValidity('');
+  }
+});
+
+// Обробка надсилання форми додавання нової тварини без перезавантаження сторінки
+addPetForm.addEventListener('submit', event => {
+  event.preventDefault();
+
+  const name = nameInput.value.trim();
+  const speciesCode = speciesInput.value;
+  const ageYears = Number(ageInput.value);
+  const size = sizeInput.value;
+  const customDescription = descInput.value.trim();
+
+  const newPet = {
+    name,
+    species: SPECIES_LABELS[speciesCode],
+    speciesCode,
+    size,
+    sizeLabel: SIZE_LABELS[size],
+    ageYears,
+    image: `assets/img/${speciesCode}-placeholder.jpg`,
+    alt: `${SPECIES_LABELS[speciesCode]} — ${name}`,
+    description: customDescription || 'Новий улюбленець у каталозі.'
+  };
+
+  pets.push(newPet);
+  applyFilters();
+  addPetForm.reset();
+});
+
+// Подія change на селекті виду тварини: миттєво фільтрує список за видом
+speciesFilterSelect.addEventListener('change', () => {
+  applyFilters();
+});
+
+// Додаткова фільтрація за розміром, пошуком та сабмітом форми фільтрів без перезавантаження
+sizeFilterSelect.addEventListener('change', () => {
+  applyFilters();
+});
+
+searchFilterInput.addEventListener('input', () => {
+  applyFilters();
+});
+
+filterForm.addEventListener('submit', event => {
+  event.preventDefault();
+  applyFilters();
+});
 
 // Первинний рендер списку тварин при завантаженні сторінки
 renderPets(pets);

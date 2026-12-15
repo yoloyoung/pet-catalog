@@ -421,3 +421,9 @@ h3 {
     gap: 18px;
   }
 }
+
+@media (min-width: 600px) {
+  .filter-group--full {
+    flex: 1 1 100%;
+  }
+}

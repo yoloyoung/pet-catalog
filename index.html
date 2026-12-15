@@ -17,15 +17,55 @@
     <h1>Каталог тварин</h1>
     <nav class="main-nav" aria-label="Навігація за видами тварин">
       <a href="#animals">Усі тварини</a>
-      <a href="#cats">Коти</a>
-      <a href="#dogs">Собаки</a>
-      <a href="#fish">Акваріумні риби</a>
+      <a href="#add-pet">Додати тварину</a>
+      <a href="#filters">Фільтри</a>
       <a href="#care-details">Догляд</a>
     </nav>
   </header>
 
   <div class="layout">
     <main class="main-content">
+      <section id="add-pet" class="section-block">
+        <h2>Додати нову тварину</h2>
+        <form id="add-pet-form" class="filter-form">
+          <div class="filter-group">
+            <label for="pet-name">Назва або порода та кличка:</label>
+            <input type="text" id="pet-name" name="name" placeholder="Наприклад, Шотландський висловухий (Мурчик)" required>
+          </div>
+
+          <div class="filter-group">
+            <label for="pet-species">Вид тварини:</label>
+            <select id="pet-species" name="species" required>
+              <option value="">Оберіть вид</option>
+              <option value="cat">Кіт</option>
+              <option value="dog">Собака</option>
+              <option value="fish">Акваріумна риба</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="pet-age">Вік (у роках):</label>
+            <input type="number" id="pet-age" name="ageYears" step="0.1" min="0" placeholder="Наприклад, 1.5" required>
+          </div>
+
+          <div class="filter-group">
+            <label for="pet-size">Розмір:</label>
+            <select id="pet-size" name="size">
+              <option value="small">Малий</option>
+              <option value="medium" selected>Середній</option>
+              <option value="large">Великий</option>
+            </select>
+          </div>
+
+          <div class="filter-group filter-group--full">
+            <label for="pet-desc">Короткий опис:</label>
+            <input type="text" id="pet-desc" name="description" placeholder="Особливості характеру або утримання">
+          </div>
+
+          <button type="submit" class="btn-primary">Додати до каталогу</button>
+        </form>
+      </section>
+
       <section id="filters" class="section-block">
         <h2>Фільтри</h2>
         <form id="filter-form" class="filter-form">
