@@ -19,7 +19,7 @@
       <a href="#animals">Усі тварини</a>
       <a href="#add-pet">Додати тварину</a>
       <a href="#filters">Фільтри</a>
-      <a href="#care-details">Догляд</a>
+      <a href="#care-details">Догляд та API</a>
     </nav>
   </header>
 
@@ -127,6 +127,19 @@
         <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
         <li><strong>Годування:</strong> дрібний сухий або заморожений корм 1–2 рази на день</li>
       </ul>
+
+      <hr class="panel-divider">
+
+      <section class="api-widget" aria-label="Випадковий собака з Dog CEO API">
+        <h3>Гість дня (Dog CEO API)</h3>
+        <p id="api-loading" class="api-status" hidden>Завантаження фото...</p>
+        <p id="api-error" class="api-error" role="alert" hidden></p>
+        <div id="dog-api-card" class="api-preview"></div>
+        <div class="api-actions">
+          <button type="button" id="refresh-dog-btn" class="btn-primary">Оновити</button>
+          <button type="button" id="add-api-dog-btn" class="btn-secondary" disabled>Додати в каталог</button>
+        </div>
+      </section>
     </aside>
   </div>
 

@@ -1,5 +1,8 @@
 // Перевірка підключення скрипта
-console.log('js/app.js підключено (Практична робота №8)');
+console.log('js/app.js підключено (Практична робота №9)');
+
+// URL публічного API для отримання випадкового фото собаки (Варіант №12)
+const DOG_API_URL = 'https://dog.ceo/api/breeds/image/random';
 
 // Словники підписів для видів та розмірів тварин
 const SPECIES_LABELS = {
@@ -78,6 +81,16 @@ const searchFilterInput = document.querySelector('#search-pet');
 const speciesFilterSelect = document.querySelector('#species-select');
 const sizeFilterSelect = document.querySelector('#size-select');
 
+// Елементи DOM для віджета Dog CEO API
+const apiLoadingEl = document.querySelector('#api-loading');
+const apiErrorEl = document.querySelector('#api-error');
+const dogApiCardEl = document.querySelector('#dog-api-card');
+const refreshDogBtn = document.querySelector('#refresh-dog-btn');
+const addApiDogBtn = document.querySelector('#add-api-dog-btn');
+
+// Зберігає останній завантажений об'єкт собаки з API
+let currentApiDog = null;
+
 // Програмне видалення статичної картки-заглушки з HTML
 const staticPlaceholder = document.querySelector('.static-placeholder');
 if (staticPlaceholder) {
@@ -100,11 +113,9 @@ function renderPets(petsList) {
     card.dataset.species = pet.speciesCode;
     card.dataset.size = pet.size;
 
-    // Умовний клас за віком (young або adult)
     const isYoung = pet.ageYears < 1.5;
     card.classList.add(isYoung ? 'young' : 'adult');
 
-    // Медіа-блок із зображенням та атрибутом img.alt
     const media = document.createElement('div');
     media.classList.add('pet-media');
 
@@ -114,7 +125,6 @@ function renderPets(petsList) {
     img.alt = pet.alt;
     media.append(img);
 
-    // Рядок метаданих: вид тварини (p) та бейдж розміру
     const meta = document.createElement('div');
     meta.classList.add('card-meta');
 
@@ -128,7 +138,6 @@ function renderPets(petsList) {
 
     meta.append(speciesText, badge);
 
-    // Заголовок картки (h3) та опис
     const title = document.createElement('h3');
     title.textContent = pet.name;
 
@@ -163,6 +172,110 @@ function applyFilters() {
   });
 
   renderPets(filteredPets);
+}
+
+// Відображає або приховує стан завантаження під час запиту до API
+function setApiLoading(isLoading) {
+  apiLoadingEl.hidden = !isLoading;
+  refreshDogBtn.disabled = isLoading;
+  if (isLoading) {
+    addApiDogBtn.disabled = true;
+  }
+}
+
+// Виводить зрозуміле повідомлення про помилку користувачу
+function showApiError(message) {
+  apiErrorEl.textContent = message;
+  apiErrorEl.hidden = false;
+}
+
+// Приховує повідомлення про помилку перед новим запитом
+function clearApiError() {
+  apiErrorEl.textContent = '';
+  apiErrorEl.hidden = true;
+}
+
+// Витягує читабельну назву породи з URL зображення Dog CEO (наприклад, .../breeds/hound-afghan/...)
+function extractBreedFromUrl(imageUrl) {
+  try {
+    const parts = new URL(imageUrl).pathname.split('/');
+    const breedsIndex = parts.indexOf('breeds');
+    if (breedsIndex !== -1 && parts[breedsIndex + 1]) {
+      return parts[breedsIndex + 1]
+        .split('-')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    }
+  } catch {
+    // Ігноруємо помилку розбору URL і повертаємо стандартну назву
+  }
+  return 'Випадковий собака';
+}
+
+// Відображає прев'ю отриманого собаки в бічній панелі
+function renderApiDogPreview(dogData) {
+  dogApiCardEl.innerHTML = '';
+
+  const media = document.createElement('div');
+  media.classList.add('pet-media');
+
+  const img = document.createElement('img');
+  img.classList.add('pet-avatar');
+  img.src = dogData.image;
+  img.alt = dogData.alt;
+  media.append(img);
+
+  const caption = document.createElement('p');
+  caption.classList.add('api-caption');
+  caption.textContent = `Порода: ${dogData.breed}`;
+
+  dogApiCardEl.append(media, caption);
+}
+
+// Завантажує випадкове фото собаки з публічного API https://dog.ceo/api/breeds/image/random
+async function loadRandomDog() {
+  setApiLoading(true);
+  clearApiError();
+
+  try {
+    const response = await fetch(DOG_API_URL);
+
+    if (!response.ok) {
+      throw new Error(`HTTP помилка: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('Відповідь Dog CEO API:', data);
+
+    // Специфічна перевірка для Dog CEO API (може повернути 200 зі status: 'error')
+    if (data.status !== 'success' || typeof data.message !== 'string') {
+      throw new Error(`API повернув некоректний статус: ${data.status}`);
+    }
+
+    const breed = extractBreedFromUrl(data.message);
+    currentApiDog = {
+      breed,
+      name: `${breed} (Гість із API)`,
+      species: SPECIES_LABELS.dog,
+      speciesCode: 'dog',
+      size: 'medium',
+      sizeLabel: SIZE_LABELS.medium,
+      ageYears: 1.2,
+      image: data.message,
+      alt: `Собака породи ${breed}`,
+      description: 'Знайдений через зовнішній сервіс Dog CEO API.'
+    };
+
+    renderApiDogPreview(currentApiDog);
+    addApiDogBtn.disabled = false;
+  } catch (error) {
+    currentApiDog = null;
+    dogApiCardEl.innerHTML = '';
+    showApiError('Не вдалося завантажити фото собаки. Перевірте підключення до інтернету та натисніть «Оновити».');
+    console.error('Помилка під час запиту до Dog CEO API:', error);
+  } finally {
+    setApiLoading(false);
+  }
 }
 
 // Додаткова клієнтська валідація віку тварини (0..50 років) при введенні
@@ -209,12 +322,25 @@ addPetForm.addEventListener('submit', event => {
   addPetForm.reset();
 });
 
+// Повторне завантаження даних із Dog CEO API без перезавантаження сторінки
+refreshDogBtn.addEventListener('click', () => {
+  loadRandomDog();
+});
+
+// Додавання завантаженого з API собаки до загального каталогу з перерендером
+addApiDogBtn.addEventListener('click', () => {
+  if (!currentApiDog) return;
+
+  pets.push({ ...currentApiDog });
+  applyFilters();
+  addApiDogBtn.disabled = true;
+});
+
 // Подія change на селекті виду тварини: миттєво фільтрує список за видом
 speciesFilterSelect.addEventListener('change', () => {
   applyFilters();
 });
 
-// Додаткова фільтрація за розміром, пошуком та сабмітом форми фільтрів без перезавантаження
 sizeFilterSelect.addEventListener('change', () => {
   applyFilters();
 });
@@ -228,5 +354,6 @@ filterForm.addEventListener('submit', event => {
   applyFilters();
 });
 
-// Первинний рендер списку тварин при завантаженні сторінки
+// Первинний рендер локального списку та запит до Dog CEO API при старті
 renderPets(pets);
+loadRandomDog();
