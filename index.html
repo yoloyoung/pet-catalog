@@ -143,6 +143,47 @@
       <section id="animals" class="section-block">
         <h2>Тварини</h2>
         <p v-if="storageError" class="api-error" role="alert">{{ storageError }}</p>
+
+        <!-- Міні-анімація Canvas: рибки, що плавають по синусоїді (ПР-12, Варіант №12) -->
+        <div class="aquarium-box">
+          <div class="aquarium-header">
+            <span class="aquarium-label">
+              Акваріум каталогу: рибок — {{ filteredPets.length }} (відповідно до кількості тварин у списку)
+            </span>
+            <button type="button" class="btn-secondary btn-small" @click="toggleAquariumAnimation">
+              {{ isAnimating ? 'Пауза' : 'Старт' }}
+            </button>
+          </div>
+          <canvas id="aquarium-canvas" ref="aquariumCanvas" width="760" height="140"></canvas>
+        </div>
+
+        <p id="pets-count" class="pets-summary">
+          Показано тварин: {{ filteredPets.length }} із {{ pets.length }}
+        </p>
+
+        <!-- Декларативний рендер компонентів PetCard із підтримкою видалення (ПР-11) -->
+        <div id="pets-list" class="cards">
+          <pet-card
+            v-for="pet in filteredPets"
+            :key="pet.id"
+            :id="pet.id"
+            :name="pet.name"
+            :species="pet.species"
+            :species-code="pet.speciesCode"
+            :age-years="pet.ageYears"
+            :size="pet.size"
+            :size-label="pet.sizeLabel"
+            :image="pet.image"
+            :alt="pet.alt"
+            :description="pet.description"
+            @delete="deletePet"
+          ></pet-card>
+        </div>
+      </section>
+
+      <section id="animals" class="section-block">
+        <h2>Тварини</h2>
+        <p v-if="storageError" class="api-error" role="alert">{{ storageError }}</p>
         <p id="pets-count" class="pets-summary">
           Показано тварин: {{ filteredPets.length }} із {{ pets.length }}
         </p>

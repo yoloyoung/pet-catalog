@@ -1,6 +1,5 @@
-// Практична робота №11 (Варіант №12): локальні сховища даних (localStorage + IndexedDB).
-// Зберігає тварин (id, name, species, photoUrl/image, notes/description тощо) між
-// перезавантаженнями сторінки та виконує одноразову міграцію з localStorage в IndexedDB.
+// Практична робота №11–12 (Варіант №12): локальні сховища даних (localStorage + IndexedDB)
+// та міні-анімація на Canvas API («рибки, що плавають по синусоїді»).
 
 const DOG_API_URL = 'https://dog.ceo/api/breeds/image/random';
 
@@ -77,7 +76,6 @@ const DEFAULT_PETS = [
 
 // --- Робота з localStorage (синхронно, з JSON.stringify/parse та try/catch) ---
 
-// Зберігає масив тварин у localStorage у вигляді JSON-рядка
 function saveToLocalStorage(items) {
   try {
     localStorage.setItem(LS_PETS_KEY, JSON.stringify(items));
@@ -86,7 +84,6 @@ function saveToLocalStorage(items) {
   }
 }
 
-// Зчитує масив тварин із localStorage з безпечним розбором JSON
 function loadFromLocalStorage() {
   try {
     const raw = localStorage.getItem(LS_PETS_KEY);
@@ -100,7 +97,6 @@ function loadFromLocalStorage() {
 
 // --- Робота з IndexedDB (асинхронно, Promise + async/await) ---
 
-// Відкриває базу даних PetCatalogDB та створює object store "pets" із keyPath: "id"
 function openDB() {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) {
@@ -122,7 +118,6 @@ function openDB() {
   });
 }
 
-// Додає або оновлює запис про тварину у сховищі "pets" (метод put)
 async function addItemToDB(pet) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -139,7 +134,6 @@ async function addItemToDB(pet) {
   });
 }
 
-// Повертає всі записи про тварин зі сховища "pets"
 async function getAllItemsFromDB() {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -156,7 +150,6 @@ async function getAllItemsFromDB() {
   });
 }
 
-// Видаляє запис про тварину зі сховища "pets" за її id
 async function deleteItemFromDB(id) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -173,7 +166,7 @@ async function deleteItemFromDB(id) {
   });
 }
 
-// Компонент картки тварини (Варіант №12): props, локальне «Обране» та кнопка «Видалити»
+// Компонент картки тварини (Варіант №12)
 const PetCard = {
   props: {
     id: { type: Number, required: true },
@@ -271,7 +264,10 @@ createApp({
       apiLoading: false,
       apiError: '',
       currentApiDog: null,
-      apiDogAdded: false
+      apiDogAdded: false,
+      isAnimating: true,
+      animationFrameId: null,
+      fishes: []
     };
   },
   computed: {
@@ -292,9 +288,14 @@ createApp({
       });
     }
   },
+  watch: {
+    // Синхронізує кількість рибок на Canvas із кількістю видимих тварин у каталозі
+    filteredPets(newList) {
+      this.syncFishesCount(newList.length);
+    }
+  },
   methods: {
     // Ініціалізує дані: виконує одноразову міграцію з localStorage в IndexedDB
-    // або завантажує початкові дані, якщо обидва сховища порожні.
     async initStorage() {
       try {
         let items = await getAllItemsFromDB();
@@ -340,7 +341,6 @@ createApp({
       }
     },
 
-    // Додавання нової тварини з форми у сховище IndexedDB та localStorage
     async addPet() {
       const speciesCode = this.newPetForm.speciesCode;
       const size = this.newPetForm.size;
@@ -377,7 +377,6 @@ createApp({
       };
     },
 
-    // Видалення тварини за id з IndexedDB, localStorage та інтерфейсу
     async deletePet(id) {
       try {
         await deleteItemFromDB(id);
@@ -457,7 +456,6 @@ createApp({
       }
     },
 
-    // Додавання собаки з Dog CEO API у каталог із збереженням в IndexedDB
     async addApiDogToCatalog() {
       if (!this.currentApiDog || this.apiDogAdded) return;
 
@@ -476,10 +474,108 @@ createApp({
 
       saveToLocalStorage(this.pets);
       this.apiDogAdded = true;
+    },
+
+    // --- Canvas-анімація акваріума (Практична робота №12, Варіант №12) ---
+
+    createFish(canvasWidth, canvasHeight) {
+      const palette = ['#f59e0b', '#38bdf8', '#fb7185', '#34d399', '#a78bfa', '#f97316'];
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      return {
+        x: Math.random() * canvasWidth,
+        baseY: 28 + Math.random() * (canvasHeight - 56),
+        amplitude: 8 + Math.random() * 14,
+        frequency: 0.02 + Math.random() * 0.02,
+        speed: (0.9 + Math.random() * 1.4) * dir,
+        size: 9 + Math.random() * 7,
+        phase: Math.random() * Math.PI * 2,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      };
+    },
+
+    syncFishesCount(targetCount) {
+      const canvas = this.$refs.aquariumCanvas;
+      if (!canvas) return;
+
+      while (this.fishes.length < targetCount) {
+        this.fishes.push(this.createFish(canvas.width, canvas.height));
+      }
+      if (this.fishes.length > targetCount) {
+        this.fishes.length = targetCount;
+      }
+    },
+
+    drawAquariumFrame() {
+      const canvas = this.$refs.aquariumCanvas;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const waterGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      waterGrad.addColorStop(0, '#e0f2fe');
+      waterGrad.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const fish of this.fishes) {
+        fish.x += fish.speed;
+        const y = fish.baseY + Math.sin(fish.x * fish.frequency + fish.phase) * fish.amplitude;
+
+        if (fish.speed > 0 && fish.x > canvas.width + 25) fish.x = -25;
+        if (fish.speed < 0 && fish.x < -25) fish.x = canvas.width + 25;
+
+        ctx.save();
+        ctx.translate(fish.x, y);
+        if (fish.speed < 0) ctx.scale(-1, 1);
+
+        // Тіло рибки
+        ctx.fillStyle = fish.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, fish.size * 1.4, fish.size * 0.75, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Хвіст
+        ctx.beginPath();
+        ctx.moveTo(-fish.size * 1.2, 0);
+        ctx.lineTo(-fish.size * 2.1, -fish.size * 0.65);
+        ctx.lineTo(-fish.size * 2.1, fish.size * 0.65);
+        ctx.closePath();
+        ctx.fill();
+
+        // Око
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(fish.size * 0.75, -fish.size * 0.15, Math.max(1.8, fish.size * 0.16), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      if (this.isAnimating) {
+        this.animationFrameId = requestAnimationFrame(this.drawAquariumFrame);
+      }
+    },
+
+    toggleAquariumAnimation() {
+      this.isAnimating = !this.isAnimating;
+      if (this.isAnimating) {
+        this.drawAquariumFrame();
+      } else if (this.animationFrameId !== null) {
+        cancelAnimationFrame(this.animationFrameId);
+        this.animationFrameId = null;
+      }
     }
   },
   async mounted() {
     await this.initStorage();
+    this.syncFishesCount(this.filteredPets.length);
+    this.drawAquariumFrame();
     this.loadRandomDog();
+  },
+  beforeUnmount() {
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+    }
   }
 }).mount('#app');
