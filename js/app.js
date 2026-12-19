@@ -22,6 +22,35 @@ const SIZE_LABELS = {
   large: 'Великий'
 };
 
+// Захист від XSS та небезпечних схем у photoUrl (Практична робота №15, Варіант №12)
+function isSafeImageUrl(url) {
+  if (!url) return false;
+  const trimmed = String(url).trim();
+  return (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('data:image/')
+  );
+}
+
+// Екранування HTML (для випадків ручного формування рядків поза Vue)
+function escapeHtml(str) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(str).replace(/[&<>"']/g, ch => map[ch]);
+}
+
+// Локальна SVG-заглушка замість відсутніх .jpg файлів (прибирає 404 у консолі)
+function getPlaceholderImage(speciesCode) {
+  const config = {
+    cat: { bg: '#fef3c7', label: 'Кіт' },
+    dog: { bg: '#dbeafe', label: 'Собака' },
+    fish: { bg: '#cffafe', label: 'Рибка' }
+  };
+  const { bg, label } = config[speciesCode] || { bg: '#e5e7eb', label: 'Тварина' };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" fill="#1f2937">${label}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 // Таблиця маршрутів SPA (Варіант №12): /, /pets/:id, /species/:species
 const routes = [
   { path: '/', name: 'home' },
@@ -64,7 +93,7 @@ const DEFAULT_PETS = [
     size: 'large',
     sizeLabel: 'Великий',
     ageYears: 2.5,
-    image: 'assets/img/maine-coon.jpg',
+    image: getPlaceholderImage('cat'),
     alt: 'Кіт породи Мейн-кун із пухнастим хвостом',
     description: 'Дружелюбний та спокійний кіт, добре ладнає з дітьми.'
   },
@@ -76,7 +105,7 @@ const DEFAULT_PETS = [
     size: 'medium',
     sizeLabel: 'Середній',
     ageYears: 1,
-    image: 'assets/img/corgi.jpg',
+    image: getPlaceholderImage('dog'),
     alt: 'Рудий собака породи Вельш-коргі пемброк',
     description: 'Активний та розумний компаньйон, потребує щоденних прогулянок.'
   },
@@ -88,7 +117,7 @@ const DEFAULT_PETS = [
     size: 'small',
     sizeLabel: 'Малий',
     ageYears: 0.5,
-    image: 'assets/img/neon-tetra.jpg',
+    image: getPlaceholderImage('fish'),
     alt: 'Зграйка акваріумних рибок Неон блакитний',
     description: 'Миролюбна зграйна рибка для прісноводного акваріума (до 4 см).'
   },
@@ -440,7 +469,9 @@ createApp({
         size,
         sizeLabel: SIZE_LABELS[size],
         ageYears: Number(this.newPetForm.ageYears),
-        image: this.newPetForm.photoUrl || `assets/img/${speciesCode}-placeholder.jpg`,
+        image: isSafeImageUrl(this.newPetForm.photoUrl)
+          ? this.newPetForm.photoUrl.trim()
+          : getPlaceholderImage(speciesCode),
         alt: `${SPECIES_LABELS[speciesCode]} — ${this.newPetForm.name}`,
         description: this.newPetForm.description || 'Новий улюбленець у каталозі.'
       };
