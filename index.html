@@ -9,250 +9,278 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <!-- Підключення Vue 3 через CDN без збірки (Практична робота №10–11) -->
+  <!-- Підключення Vue 3 через CDN без збірки (Практична робота №10–13) -->
   <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
 
-  <header class="site-header">
-    <h1>Каталог тварин</h1>
-    <nav class="main-nav" aria-label="Навігація за видами тварин">
-      <a href="#animals">Усі тварини</a>
-      <a href="#add-pet">Додати тварину</a>
-      <a href="#filters">Фільтри</a>
-      <a href="#care-details">Догляд та API</a>
-    </nav>
-  </header>
+  <div id="app">
+    <header class="site-header">
+      <h1>Каталог тварин</h1>
+      <nav class="main-nav" aria-label="Навігація за видами тварин">
+        <a href="#/" data-link :class="{ 'is-active': currentRoute === 'home' }">Усі тварини</a>
+        <a href="#/species/cat" data-link :class="{ 'is-active': currentRoute === 'species' && routeParams.species === 'cat' }">Коти</a>
+        <a href="#/species/dog" data-link :class="{ 'is-active': currentRoute === 'species' && routeParams.species === 'dog' }">Собаки</a>
+        <a href="#/species/fish" data-link :class="{ 'is-active': currentRoute === 'species' && routeParams.species === 'fish' }">Акваріумні риби</a>
+      </nav>
+    </header>
 
-  <div id="app" class="layout">
-    <main class="main-content">
-      <section id="add-pet" class="section-block">
-        <h2>Додати нову тварину</h2>
-        <form id="add-pet-form" class="filter-form" @submit.prevent="addPet">
-          <div class="filter-group">
-            <label for="pet-name">Назва або порода та кличка:</label>
-            <input
-              type="text"
-              id="pet-name"
-              name="name"
-              v-model.trim="newPetForm.name"
-              placeholder="Наприклад, Шотландський висловухий (Мурчик)"
-              required
+    <div class="layout">
+      <main id="spa-view" class="main-content">
+
+        <!-- МАРШРУТ 1 та 3: Головна (/) та фільтр за видом (/species/:species) -->
+        <template v-if="currentRoute === 'home' || currentRoute === 'species'">
+          <section v-if="currentRoute === 'home'" id="add-pet" class="section-block">
+            <h2>Додати нову тварину</h2>
+            <form id="add-pet-form" class="filter-form" @submit.prevent="addPet">
+              <div class="filter-group">
+                <label for="pet-name">Назва або порода та кличка:</label>
+                <input
+                  type="text"
+                  id="pet-name"
+                  name="name"
+                  v-model.trim="newPetForm.name"
+                  placeholder="Наприклад, Шотландський висловухий (Мурчик)"
+                  required
+                >
+              </div>
+
+              <div class="filter-group">
+                <label for="pet-species">Вид тварини:</label>
+                <select id="pet-species" name="species" v-model="newPetForm.speciesCode" required>
+                  <option value="">Оберіть вид</option>
+                  <option value="cat">Кіт</option>
+                  <option value="dog">Собака</option>
+                  <option value="fish">Акваріумна риба</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="pet-age">Вік (у роках):</label>
+                <input
+                  type="number"
+                  id="pet-age"
+                  name="ageYears"
+                  v-model="newPetForm.ageYears"
+                  @input="validateAgeInput"
+                  step="0.1"
+                  min="0"
+                  placeholder="Наприклад, 1.5"
+                  required
+                >
+              </div>
+
+              <div class="filter-group">
+                <label for="pet-size">Розмір:</label>
+                <select id="pet-size" name="size" v-model="newPetForm.size">
+                  <option value="small">Малий</option>
+                  <option value="medium">Середній</option>
+                  <option value="large">Великий</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="pet-photo-url">URL фото (необов'язково):</label>
+                <input
+                  type="url"
+                  id="pet-photo-url"
+                  name="photoUrl"
+                  v-model.trim="newPetForm.photoUrl"
+                  placeholder="https://..."
+                >
+              </div>
+
+              <div class="filter-group filter-group--full">
+                <label for="pet-desc">Короткий опис / нотатки:</label>
+                <input
+                  type="text"
+                  id="pet-desc"
+                  name="description"
+                  v-model.trim="newPetForm.description"
+                  placeholder="Особливості характеру або утримання"
+                >
+              </div>
+
+              <button type="submit" class="btn-primary">Додати до каталогу</button>
+            </form>
+          </section>
+
+          <section id="filters" class="section-block">
+            <h2>Фільтри</h2>
+            <form id="filter-form" class="filter-form" @submit.prevent>
+              <div class="filter-group">
+                <label for="search-pet">Пошук за назвою або породою:</label>
+                <input
+                  type="search"
+                  id="search-pet"
+                  name="search"
+                  v-model.trim="filters.search"
+                  placeholder="Наприклад, Неон або Мейн-кун"
+                >
+              </div>
+
+              <div class="filter-group">
+                <label for="species-select">Вид тварини:</label>
+                <select id="species-select" name="species" v-model="filters.species" @change="onSpeciesSelectChange">
+                  <option value="all">Усі види</option>
+                  <option value="cat">Коти</option>
+                  <option value="dog">Собаки</option>
+                  <option value="fish">Акваріумні риби</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="size-select">Розмір:</label>
+                <select id="size-select" name="size" v-model="filters.size">
+                  <option value="all">Будь-який розмір</option>
+                  <option value="small">Малий</option>
+                  <option value="medium">Середній</option>
+                  <option value="large">Великий</option>
+                </select>
+              </div>
+
+              <button type="button" class="btn-secondary" @click="resetFilters">Скинути фільтри</button>
+            </form>
+          </section>
+
+          <section id="animals" class="section-block">
+            <h2>
+              {{ currentRoute === 'species' ? 'Категорія: ' + (speciesLabels[routeParams.species] || routeParams.species) : 'Тварини' }}
+            </h2>
+            <p v-if="storageError" class="api-error" role="alert">{{ storageError }}</p>
+
+            <!-- Міні-анімація Canvas: рибки, що плавають по синусоїді (ПР-12) -->
+            <div class="aquarium-box">
+              <div class="aquarium-header">
+                <span class="aquarium-label">
+                  Акваріум каталогу: рибок — {{ filteredPets.length }} (відповідно до кількості тварин у списку)
+                </span>
+                <button type="button" class="btn-secondary btn-small" @click="toggleAquariumAnimation">
+                  {{ isAnimating ? 'Пауза' : 'Старт' }}
+                </button>
+              </div>
+              <canvas id="aquarium-canvas" ref="aquariumCanvas" width="760" height="140"></canvas>
+            </div>
+
+            <p id="pets-count" class="pets-summary">
+              Показано тварин: {{ filteredPets.length }} із {{ pets.length }}
+            </p>
+
+            <div id="pets-list" class="cards">
+              <pet-card
+                v-for="pet in filteredPets"
+                :key="pet.id"
+                :id="pet.id"
+                :name="pet.name"
+                :species="pet.species"
+                :species-code="pet.speciesCode"
+                :age-years="pet.ageYears"
+                :size="pet.size"
+                :size-label="pet.sizeLabel"
+                :image="pet.image"
+                :alt="pet.alt"
+                :description="pet.description"
+                @delete="deletePet"
+              ></pet-card>
+            </div>
+          </section>
+        </template>
+
+        <!-- МАРШРУТ 2: Сторінка деталей тварини (/pets/:id) -->
+        <section v-else-if="currentRoute === 'detail'" class="section-block detail-view">
+          <a href="#/" data-link class="back-link">&larr; Повернутися до списку тварин</a>
+
+          <article v-if="selectedPet" class="detail-card">
+            <div class="pet-media detail-media">
+              <img class="pet-avatar" :src="selectedPet.image" :alt="selectedPet.alt">
+            </div>
+            <div class="detail-info">
+              <div class="card-meta">
+                <p class="pet-species">{{ selectedPet.species }}</p>
+                <span class="badge" :class="'badge--' + selectedPet.size">{{ selectedPet.sizeLabel }}</span>
+              </div>
+              <h2>{{ selectedPet.name }}</h2>
+              <p class="detail-meta">
+                <strong>Вік:</strong> {{ selectedPet.ageYears }} р. ({{ Math.round(selectedPet.ageYears * 12) }} міс., {{ selectedPet.ageYears < 1.5 ? 'молода' : 'доросла' }})
+              </p>
+              <p class="detail-notes">
+                <strong>Нотатки та опис:</strong> {{ selectedPet.description }}
+              </p>
+              <div class="detail-actions">
+                <a :href="'#/species/' + selectedPet.speciesCode" data-link class="btn-secondary">
+                  Усі тварини цього виду
+                </a>
+                <button type="button" class="btn-delete detail-delete-btn" @click="deletePet(selectedPet.id, true)">
+                  Видалити запис
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <div v-else class="not-found-box">
+            <h2>Тварину не знайдено</h2>
+            <p>Запис із таким ID відсутній у локальній базі даних або був видалений.</p>
+            <a href="#/" data-link class="btn-primary">На головну</a>
+          </div>
+        </section>
+
+        <!-- МАРШРУТ 404: Неіснуюча сторінка -->
+        <section v-else class="section-block not-found-box">
+          <h2>404 — Сторінку не знайдено</h2>
+          <p>Запитаний маршрут не існує в застосунку «Каталог тварин».</p>
+          <a href="#/" data-link class="btn-primary">Повернутися на головну</a>
+        </section>
+
+      </main>
+
+      <aside id="care-details" class="care-panel">
+        <h2>Деталі догляду за обраною твариною</h2>
+        <p class="care-title">
+          <strong>Обрана тварина:</strong> {{ selectedPet ? selectedPet.name : 'Неон блакитний' }}
+        </p>
+        <ul>
+          <li><strong>Температура води:</strong> 21–24 &deg;C</li>
+          <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
+          <li><strong>Годування:</strong> дрібний сухий або заморожений корм 1–2 рази на день</li>
+        </ul>
+
+        <hr class="panel-divider">
+
+        <section class="api-widget" aria-label="Випадковий собака з Dog CEO API">
+          <h3>Гість дня (Dog CEO API)</h3>
+          <p v-if="apiLoading" id="api-loading" class="api-status">Завантаження фото...</p>
+          <p v-if="apiError" id="api-error" class="api-error" role="alert">{{ apiError }}</p>
+
+          <div v-if="currentApiDog && !apiLoading" id="dog-api-card" class="api-preview">
+            <div class="pet-media">
+              <img class="pet-avatar" :src="currentApiDog.image" :alt="currentApiDog.alt">
+            </div>
+            <p class="api-caption">Порода: {{ currentApiDog.breed }}</p>
+          </div>
+
+          <div class="api-actions">
+            <button type="button" id="refresh-dog-btn" class="btn-primary" :disabled="apiLoading" @click="loadRandomDog">
+              Оновити
+            </button>
+            <button
+              type="button"
+              id="add-api-dog-btn"
+              class="btn-secondary"
+              :disabled="!currentApiDog || apiLoading || apiDogAdded"
+              @click="addApiDogToCatalog"
             >
-          </div>
-
-          <div class="filter-group">
-            <label for="pet-species">Вид тварини:</label>
-            <select id="pet-species" name="species" v-model="newPetForm.speciesCode" required>
-              <option value="">Оберіть вид</option>
-              <option value="cat">Кіт</option>
-              <option value="dog">Собака</option>
-              <option value="fish">Акваріумна риба</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="pet-age">Вік (у роках):</label>
-            <input
-              type="number"
-              id="pet-age"
-              name="ageYears"
-              v-model="newPetForm.ageYears"
-              @input="validateAgeInput"
-              step="0.1"
-              min="0"
-              placeholder="Наприклад, 1.5"
-              required
-            >
-          </div>
-
-          <div class="filter-group">
-            <label for="pet-size">Розмір:</label>
-            <select id="pet-size" name="size" v-model="newPetForm.size">
-              <option value="small">Малий</option>
-              <option value="medium">Середній</option>
-              <option value="large">Великий</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="pet-photo-url">URL фото (необов'язково):</label>
-            <input
-              type="url"
-              id="pet-photo-url"
-              name="photoUrl"
-              v-model.trim="newPetForm.photoUrl"
-              placeholder="https://..."
-            >
-          </div>
-
-          <div class="filter-group filter-group--full">
-            <label for="pet-desc">Короткий опис / нотатки:</label>
-            <input
-              type="text"
-              id="pet-desc"
-              name="description"
-              v-model.trim="newPetForm.description"
-              placeholder="Особливості характеру або утримання"
-            >
-          </div>
-
-          <button type="submit" class="btn-primary">Додати до каталогу</button>
-        </form>
-      </section>
-
-      <section id="filters" class="section-block">
-        <h2>Фільтри</h2>
-        <form id="filter-form" class="filter-form" @submit.prevent>
-          <div class="filter-group">
-            <label for="search-pet">Пошук за назвою або породою:</label>
-            <input
-              type="search"
-              id="search-pet"
-              name="search"
-              v-model.trim="filters.search"
-              placeholder="Наприклад, Неон або Мейн-кун"
-            >
-          </div>
-
-          <div class="filter-group">
-            <label for="species-select">Вид тварини:</label>
-            <select id="species-select" name="species" v-model="filters.species">
-              <option value="all">Усі види</option>
-              <option value="cat">Коти</option>
-              <option value="dog">Собаки</option>
-              <option value="fish">Акваріумні риби</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="size-select">Розмір:</label>
-            <select id="size-select" name="size" v-model="filters.size">
-              <option value="all">Будь-який розмір</option>
-              <option value="small">Малий</option>
-              <option value="medium">Середній</option>
-              <option value="large">Великий</option>
-            </select>
-          </div>
-
-          <button type="button" class="btn-secondary" @click="resetFilters">Скинути фільтри</button>
-        </form>
-      </section>
-
-      <section id="animals" class="section-block">
-        <h2>Тварини</h2>
-        <p v-if="storageError" class="api-error" role="alert">{{ storageError }}</p>
-
-        <!-- Міні-анімація Canvas: рибки, що плавають по синусоїді (ПР-12, Варіант №12) -->
-        <div class="aquarium-box">
-          <div class="aquarium-header">
-            <span class="aquarium-label">
-              Акваріум каталогу: рибок — {{ filteredPets.length }} (відповідно до кількості тварин у списку)
-            </span>
-            <button type="button" class="btn-secondary btn-small" @click="toggleAquariumAnimation">
-              {{ isAnimating ? 'Пауза' : 'Старт' }}
+              Додати в каталог
             </button>
           </div>
-          <canvas id="aquarium-canvas" ref="aquariumCanvas" width="760" height="140"></canvas>
-        </div>
+        </section>
+      </aside>
+    </div>
 
-        <p id="pets-count" class="pets-summary">
-          Показано тварин: {{ filteredPets.length }} із {{ pets.length }}
-        </p>
-
-        <!-- Декларативний рендер компонентів PetCard із підтримкою видалення (ПР-11) -->
-        <div id="pets-list" class="cards">
-          <pet-card
-            v-for="pet in filteredPets"
-            :key="pet.id"
-            :id="pet.id"
-            :name="pet.name"
-            :species="pet.species"
-            :species-code="pet.speciesCode"
-            :age-years="pet.ageYears"
-            :size="pet.size"
-            :size-label="pet.sizeLabel"
-            :image="pet.image"
-            :alt="pet.alt"
-            :description="pet.description"
-            @delete="deletePet"
-          ></pet-card>
-        </div>
-      </section>
-
-      <section id="animals" class="section-block">
-        <h2>Тварини</h2>
-        <p v-if="storageError" class="api-error" role="alert">{{ storageError }}</p>
-        <p id="pets-count" class="pets-summary">
-          Показано тварин: {{ filteredPets.length }} із {{ pets.length }}
-        </p>
-
-        <!-- Декларативний рендер компонентів PetCard із підтримкою видалення (ПР-11) -->
-        <div id="pets-list" class="cards">
-          <pet-card
-            v-for="pet in filteredPets"
-            :key="pet.id"
-            :id="pet.id"
-            :name="pet.name"
-            :species="pet.species"
-            :species-code="pet.speciesCode"
-            :age-years="pet.ageYears"
-            :size="pet.size"
-            :size-label="pet.sizeLabel"
-            :image="pet.image"
-            :alt="pet.alt"
-            :description="pet.description"
-            @delete="deletePet"
-          ></pet-card>
-        </div>
-      </section>
-    </main>
-
-    <aside id="care-details" class="care-panel">
-      <h2>Деталі догляду за обраною твариною</h2>
-      <p class="care-title"><strong>Обрана тварина:</strong> Неон блакитний</p>
-      <ul>
-        <li><strong>Температура води:</strong> 21–24 &deg;C</li>
-        <li><strong>Об'єм акваріума:</strong> від 30 літрів (утримувати зграйкою від 6 особин)</li>
-        <li><strong>Годування:</strong> дрібний сухий або заморожений корм 1–2 рази на день</li>
-      </ul>
-
-      <hr class="panel-divider">
-
-      <section class="api-widget" aria-label="Випадковий собака з Dog CEO API">
-        <h3>Гість дня (Dog CEO API)</h3>
-        <p v-if="apiLoading" id="api-loading" class="api-status">Завантаження фото...</p>
-        <p v-if="apiError" id="api-error" class="api-error" role="alert">{{ apiError }}</p>
-
-        <div v-if="currentApiDog && !apiLoading" id="dog-api-card" class="api-preview">
-          <div class="pet-media">
-            <img class="pet-avatar" :src="currentApiDog.image" :alt="currentApiDog.alt">
-          </div>
-          <p class="api-caption">Порода: {{ currentApiDog.breed }}</p>
-        </div>
-
-        <div class="api-actions">
-          <button type="button" id="refresh-dog-btn" class="btn-primary" :disabled="apiLoading" @click="loadRandomDog">
-            Оновити
-          </button>
-          <button
-            type="button"
-            id="add-api-dog-btn"
-            class="btn-secondary"
-            :disabled="!currentApiDog || apiLoading || apiDogAdded"
-            @click="addApiDogToCatalog"
-          >
-            Додати в каталог
-          </button>
-        </div>
-      </section>
-    </aside>
+    <footer class="site-footer">
+      <p>Навчальний проєкт «Каталог тварин» &middot; Варіант №12 &middot; Степанець Володимир, 2026</p>
+    </footer>
   </div>
-
-  <footer class="site-footer">
-    <p>Навчальний проєкт «Каталог тварин» &middot; Варіант №12 &middot; Степанець Володимир, 2026</p>
-  </footer>
 
 </body>
 </html>

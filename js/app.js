@@ -1,5 +1,5 @@
-// Практична робота №11–12 (Варіант №12): локальні сховища даних (localStorage + IndexedDB)
-// та міні-анімація на Canvas API («рибки, що плавають по синусоїді»).
+// Практична робота №13 (Варіант №12): SPA та клієнтська маршрутизація (hash-based).
+// Зберігає всі можливості ПР 6–12 (Vue 3, Dog CEO API, localStorage/IndexedDB, Canvas-анімація).
 
 const DOG_API_URL = 'https://dog.ceo/api/breeds/image/random';
 
@@ -21,6 +21,38 @@ const SIZE_LABELS = {
   medium: 'Середній',
   large: 'Великий'
 };
+
+// Таблиця маршрутів SPA (Варіант №12): /, /pets/:id, /species/:species
+const routes = [
+  { path: '/', name: 'home' },
+  { path: '/pets/:id', name: 'detail' },
+  { path: '/species/:species', name: 'species' }
+];
+
+// Зіставляє поточний шлях із таблицею маршрутів та витягує параметри (:id, :species)
+function matchRoute(path) {
+  const pathParts = path.split('/').filter(Boolean);
+
+  for (const route of routes) {
+    const routeParts = route.path.split('/').filter(Boolean);
+    if (routeParts.length !== pathParts.length) continue;
+
+    const params = {};
+    const isMatch = routeParts.every((part, i) => {
+      if (part.startsWith(':')) {
+        params[part.slice(1)] = decodeURIComponent(pathParts[i]);
+        return true;
+      }
+      return part === pathParts[i];
+    });
+
+    if (isMatch) {
+      return { name: route.name, params };
+    }
+  }
+
+  return null; // маршрут не знайдено (404)
+}
 
 // Початкові дані каталогу на випадок першого чистого запуску
 const DEFAULT_PETS = [
@@ -74,7 +106,7 @@ const DEFAULT_PETS = [
   }
 ];
 
-// --- Робота з localStorage (синхронно, з JSON.stringify/parse та try/catch) ---
+// --- Робота з localStorage ---
 
 function saveToLocalStorage(items) {
   try {
@@ -95,7 +127,7 @@ function loadFromLocalStorage() {
   }
 }
 
-// --- Робота з IndexedDB (асинхронно, Promise + async/await) ---
+// --- Робота з IndexedDB ---
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -166,7 +198,7 @@ async function deleteItemFromDB(id) {
   });
 }
 
-// Компонент картки тварини (Варіант №12)
+// Компонент картки тварини (Варіант №12) з переходом на маршрут /pets/:id
 const PetCard = {
   props: {
     id: { type: Number, required: true },
@@ -229,6 +261,9 @@ const PetCard = {
         {{ description }} Вік: {{ ageYears }} р. ({{ ageInMonths }} міс., {{ ageCategory }}).
       </p>
       <div class="card-actions">
+        <a :href="'#/pets/' + id" data-link class="btn-detail" @click.stop>
+          Детальніше
+        </a>
         <button type="button" class="btn-delete" @click.stop="onDelete">
           Видалити
         </button>
@@ -246,6 +281,9 @@ createApp({
   },
   data() {
     return {
+      speciesLabels: SPECIES_LABELS,
+      currentRoute: 'home',
+      routeParams: {},
       pets: [],
       storageError: '',
       newPetForm: {
@@ -286,16 +324,66 @@ createApp({
 
         return matchesSpecies && matchesSize && matchesSearch;
       });
+    },
+    selectedPet() {
+      if (this.currentRoute !== 'detail') return null;
+      const targetId = Number(this.routeParams.id);
+      return this.pets.find(pet => pet.id === targetId) || null;
     }
   },
   watch: {
-    // Синхронізує кількість рибок на Canvas із кількістю видимих тварин у каталозі
     filteredPets(newList) {
       this.syncFishesCount(newList.length);
     }
   },
   methods: {
-    // Ініціалізує дані: виконує одноразову міграцію з localStorage в IndexedDB
+    // Обробник клієнтського роутингу (hash-based)
+    handleRouteChange() {
+      const rawHash = location.hash.slice(1) || '/';
+      const matched = matchRoute(rawHash);
+
+      if (!matched) {
+        this.currentRoute = 'not-found';
+        this.routeParams = {};
+        return;
+      }
+
+      this.currentRoute = matched.name;
+      this.routeParams = matched.params;
+
+      if (matched.name === 'species') {
+        this.filters.species = matched.params.species;
+      } else if (matched.name === 'home') {
+        this.filters.species = 'all';
+      }
+
+      this.$nextTick(() => {
+        if (this.currentRoute === 'home' || this.currentRoute === 'species') {
+          this.syncFishesCount(this.filteredPets.length);
+          if (this.isAnimating && this.animationFrameId === null) {
+            this.drawAquariumFrame();
+          }
+        }
+      });
+    },
+
+    // Програмна навігація без перезавантаження сторінки
+    navigate(hashPath) {
+      if (location.hash !== hashPath) {
+        location.hash = hashPath;
+      } else {
+        this.handleRouteChange();
+      }
+    },
+
+    onSpeciesSelectChange() {
+      if (this.filters.species === 'all') {
+        this.navigate('#/');
+      } else {
+        this.navigate(`#/species/${this.filters.species}`);
+      }
+    },
+
     async initStorage() {
       try {
         let items = await getAllItemsFromDB();
@@ -377,7 +465,7 @@ createApp({
       };
     },
 
-    async deletePet(id) {
+    async deletePet(id, redirectHome = false) {
       try {
         await deleteItemFromDB(id);
         this.pets = await getAllItemsFromDB();
@@ -387,6 +475,10 @@ createApp({
       }
 
       saveToLocalStorage(this.pets);
+
+      if (redirectHome) {
+        this.navigate('#/');
+      }
     },
 
     resetFilters() {
@@ -395,6 +487,7 @@ createApp({
         species: 'all',
         size: 'all'
       };
+      this.navigate('#/');
     },
 
     extractBreedFromUrl(imageUrl) {
@@ -476,7 +569,7 @@ createApp({
       this.apiDogAdded = true;
     },
 
-    // --- Canvas-анімація акваріума (Практична робота №12, Варіант №12) ---
+    // --- Canvas-анімація акваріума (ПР-12) ---
 
     createFish(canvasWidth, canvasHeight) {
       const palette = ['#f59e0b', '#38bdf8', '#fb7185', '#34d399', '#a78bfa', '#f97316'];
@@ -507,9 +600,12 @@ createApp({
 
     drawAquariumFrame() {
       const canvas = this.$refs.aquariumCanvas;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      if (!canvas) {
+        this.animationFrameId = null;
+        return;
+      }
 
+      const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const waterGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -529,13 +625,11 @@ createApp({
         ctx.translate(fish.x, y);
         if (fish.speed < 0) ctx.scale(-1, 1);
 
-        // Тіло рибки
         ctx.fillStyle = fish.color;
         ctx.beginPath();
         ctx.ellipse(0, 0, fish.size * 1.4, fish.size * 0.75, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Хвіст
         ctx.beginPath();
         ctx.moveTo(-fish.size * 1.2, 0);
         ctx.lineTo(-fish.size * 2.1, -fish.size * 0.65);
@@ -543,7 +637,6 @@ createApp({
         ctx.closePath();
         ctx.fill();
 
-        // Око
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.arc(fish.size * 0.75, -fish.size * 0.15, Math.max(1.8, fish.size * 0.16), 0, Math.PI * 2);
@@ -554,6 +647,8 @@ createApp({
 
       if (this.isAnimating) {
         this.animationFrameId = requestAnimationFrame(this.drawAquariumFrame);
+      } else {
+        this.animationFrameId = null;
       }
     },
 
@@ -565,15 +660,26 @@ createApp({
         cancelAnimationFrame(this.animationFrameId);
         this.animationFrameId = null;
       }
+    },
+
+    // Перехоплення кліків по посиланнях [data-link] для SPA-навігації
+    onDocumentClick(event) {
+      const link = event.target.closest('a[data-link]');
+      if (!link) return;
+      event.preventDefault();
+      this.navigate(link.getAttribute('href'));
     }
   },
   async mounted() {
     await this.initStorage();
-    this.syncFishesCount(this.filteredPets.length);
-    this.drawAquariumFrame();
+    window.addEventListener('hashchange', this.handleRouteChange);
+    document.addEventListener('click', this.onDocumentClick);
+    this.handleRouteChange();
     this.loadRandomDog();
   },
   beforeUnmount() {
+    window.removeEventListener('hashchange', this.handleRouteChange);
+    document.removeEventListener('click', this.onDocumentClick);
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
     }
