@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <!-- Підключення Vue 3 через CDN без збірки (Практична робота №10) -->
+  <!-- Підключення Vue 3 через CDN без збірки (Практична робота №10–11) -->
   <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
@@ -76,8 +76,19 @@
             </select>
           </div>
 
+          <div class="filter-group">
+            <label for="pet-photo-url">URL фото (необов'язково):</label>
+            <input
+              type="url"
+              id="pet-photo-url"
+              name="photoUrl"
+              v-model.trim="newPetForm.photoUrl"
+              placeholder="https://..."
+            >
+          </div>
+
           <div class="filter-group filter-group--full">
-            <label for="pet-desc">Короткий опис:</label>
+            <label for="pet-desc">Короткий опис / нотатки:</label>
             <input
               type="text"
               id="pet-desc"
@@ -131,15 +142,17 @@
 
       <section id="animals" class="section-block">
         <h2>Тварини</h2>
+        <p v-if="storageError" class="api-error" role="alert">{{ storageError }}</p>
         <p id="pets-count" class="pets-summary">
           Показано тварин: {{ filteredPets.length }} із {{ pets.length }}
         </p>
 
-        <!-- Декларативний рендер компонентів PetCard через v-for (Практична робота №10) -->
+        <!-- Декларативний рендер компонентів PetCard із підтримкою видалення (ПР-11) -->
         <div id="pets-list" class="cards">
           <pet-card
             v-for="pet in filteredPets"
             :key="pet.id"
+            :id="pet.id"
             :name="pet.name"
             :species="pet.species"
             :species-code="pet.speciesCode"
@@ -149,6 +162,7 @@
             :image="pet.image"
             :alt="pet.alt"
             :description="pet.description"
+            @delete="deletePet"
           ></pet-card>
         </div>
       </section>

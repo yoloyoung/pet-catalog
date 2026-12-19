@@ -507,3 +507,27 @@ h3 {
     gap: 18px;
   }
 }
+
+/* Кнопка видалення картки тварини (Практична робота №11) */
+.card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.btn-delete {
+  width: 100%;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #991b1b;
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-delete:hover {
+  background-color: #fecaca;
+}

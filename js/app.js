@@ -1,8 +1,15 @@
-// Практична робота №10 (Варіант №12): обрано фреймворк Vue 3 (CDN без збірки),
-// оскільки він дозволяє підключити реактивність одним скриптом без компіляції JSX
-// у браузері та лаконічно описує списки через v-for і обчислювані властивості computed.
+// Практична робота №11 (Варіант №12): локальні сховища даних (localStorage + IndexedDB).
+// Зберігає тварин (id, name, species, photoUrl/image, notes/description тощо) між
+// перезавантаженнями сторінки та виконує одноразову міграцію з localStorage в IndexedDB.
 
 const DOG_API_URL = 'https://dog.ceo/api/breeds/image/random';
+
+// Налаштування localStorage та IndexedDB
+const LS_PETS_KEY = 'petCatalogItems';
+const LS_MIGRATED_KEY = 'petCatalogMigrated';
+const DB_NAME = 'PetCatalogDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'pets';
 
 const SPECIES_LABELS = {
   cat: 'Кіт',
@@ -16,11 +23,160 @@ const SIZE_LABELS = {
   large: 'Великий'
 };
 
-// Компонент картки тварини (Варіант №12): отримує дані через props
-// і керує локальним реактивним прапорцем isFavorite при кліку по картці.
-// Ручний DOM-рендер renderPets() із практикуму 7 замінено цим декларативним компонентом.
+// Початкові дані каталогу на випадок першого чистого запуску
+const DEFAULT_PETS = [
+  {
+    id: 1,
+    name: 'Мейн-кун (Барсік)',
+    species: 'Кіт',
+    speciesCode: 'cat',
+    size: 'large',
+    sizeLabel: 'Великий',
+    ageYears: 2.5,
+    image: 'assets/img/maine-coon.jpg',
+    alt: 'Кіт породи Мейн-кун із пухнастим хвостом',
+    description: 'Дружелюбний та спокійний кіт, добре ладнає з дітьми.'
+  },
+  {
+    id: 2,
+    name: 'Вельш-коргі пемброк (Рекс)',
+    species: 'Собака',
+    speciesCode: 'dog',
+    size: 'medium',
+    sizeLabel: 'Середній',
+    ageYears: 1,
+    image: 'assets/img/corgi.jpg',
+    alt: 'Рудий собака породи Вельш-коргі пемброк',
+    description: 'Активний та розумний компаньйон, потребує щоденних прогулянок.'
+  },
+  {
+    id: 3,
+    name: 'Неон блакитний',
+    species: 'Акваріумна риба',
+    speciesCode: 'fish',
+    size: 'small',
+    sizeLabel: 'Малий',
+    ageYears: 0.5,
+    image: 'assets/img/neon-tetra.jpg',
+    alt: 'Зграйка акваріумних рибок Неон блакитний',
+    description: 'Миролюбна зграйна рибка для прісноводного акваріума (до 4 см).'
+  },
+  {
+    id: 4,
+    name: 'Бійцівська рибка (Півник)',
+    species: 'Акваріумна риба',
+    speciesCode: 'fish',
+    size: 'small',
+    sizeLabel: 'Малий',
+    ageYears: 1.5,
+    image: 'assets/img/betta.jpg',
+    alt: 'Акваріумна рибка Півник синій вуалевий',
+    description: 'Яскрава акваріумна рибка (до 6 см), невибаглива до аерації води.'
+  }
+];
+
+// --- Робота з localStorage (синхронно, з JSON.stringify/parse та try/catch) ---
+
+// Зберігає масив тварин у localStorage у вигляді JSON-рядка
+function saveToLocalStorage(items) {
+  try {
+    localStorage.setItem(LS_PETS_KEY, JSON.stringify(items));
+  } catch (error) {
+    console.error('Не вдалося зберегти дані в localStorage:', error);
+  }
+}
+
+// Зчитує масив тварин із localStorage з безпечним розбором JSON
+function loadFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(LS_PETS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error('Пошкоджені дані в localStorage:', error);
+    return [];
+  }
+}
+
+// --- Робота з IndexedDB (асинхронно, Promise + async/await) ---
+
+// Відкриває базу даних PetCatalogDB та створює object store "pets" із keyPath: "id"
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      reject(new Error('Ваш браузер не підтримує IndexedDB.'));
+      return;
+    }
+
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = event => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Додає або оновлює запис про тварину у сховищі "pets" (метод put)
+async function addItemToDB(pet) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(pet);
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
+
+// Повертає всі записи про тварин зі сховища "pets"
+async function getAllItemsFromDB() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const request = tx.objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => {
+      db.close();
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      db.close();
+      reject(request.error);
+    };
+  });
+}
+
+// Видаляє запис про тварину зі сховища "pets" за її id
+async function deleteItemFromDB(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
+
+// Компонент картки тварини (Варіант №12): props, локальне «Обране» та кнопка «Видалити»
 const PetCard = {
   props: {
+    id: { type: Number, required: true },
     name: { type: String, required: true },
     species: { type: String, required: true },
     speciesCode: { type: String, required: true },
@@ -31,6 +187,7 @@ const PetCard = {
     alt: { type: String, required: true },
     description: { type: String, default: '' }
   },
+  emits: ['delete'],
   data() {
     return {
       isFavorite: false
@@ -50,6 +207,9 @@ const PetCard = {
   methods: {
     toggleFavorite() {
       this.isFavorite = !this.isFavorite;
+    },
+    onDelete() {
+      this.$emit('delete', this.id);
     }
   },
   template: `
@@ -75,6 +235,11 @@ const PetCard = {
       <p class="pet-desc">
         {{ description }} Вік: {{ ageYears }} р. ({{ ageInMonths }} міс., {{ ageCategory }}).
       </p>
+      <div class="card-actions">
+        <button type="button" class="btn-delete" @click.stop="onDelete">
+          Видалити
+        </button>
+      </div>
     </article>
   `
 };
@@ -88,62 +253,14 @@ createApp({
   },
   data() {
     return {
-      nextId: 5,
-      pets: [
-        {
-          id: 1,
-          name: 'Мейн-кун (Барсік)',
-          species: 'Кіт',
-          speciesCode: 'cat',
-          size: 'large',
-          sizeLabel: 'Великий',
-          ageYears: 2.5,
-          image: 'assets/img/maine-coon.jpg',
-          alt: 'Кіт породи Мейн-кун із пухнастим хвостом',
-          description: 'Дружелюбний та спокійний кіт, добре ладнає з дітьми.'
-        },
-        {
-          id: 2,
-          name: 'Вельш-коргі пемброк (Рекс)',
-          species: 'Собака',
-          speciesCode: 'dog',
-          size: 'medium',
-          sizeLabel: 'Середній',
-          ageYears: 1,
-          image: 'assets/img/corgi.jpg',
-          alt: 'Рудий собака породи Вельш-коргі пемброк',
-          description: 'Активний та розумний компаньйон, потребує щоденних прогулянок.'
-        },
-        {
-          id: 3,
-          name: 'Неон блакитний',
-          species: 'Акваріумна риба',
-          speciesCode: 'fish',
-          size: 'small',
-          sizeLabel: 'Малий',
-          ageYears: 0.5,
-          image: 'assets/img/neon-tetra.jpg',
-          alt: 'Зграйка акваріумних рибок Неон блакитний',
-          description: 'Миролюбна зграйна рибка для прісноводного акваріума (до 4 см).'
-        },
-        {
-          id: 4,
-          name: 'Бійцівська рибка (Півник)',
-          species: 'Акваріумна риба',
-          speciesCode: 'fish',
-          size: 'small',
-          sizeLabel: 'Малий',
-          ageYears: 1.5,
-          image: 'assets/img/betta.jpg',
-          alt: 'Акваріумна рибка Півник синій вуалевий',
-          description: 'Яскрава акваріумна рибка (до 6 см), невибаглива до аерації води.'
-        }
-      ],
+      pets: [],
+      storageError: '',
       newPetForm: {
         name: '',
         speciesCode: '',
         ageYears: '',
         size: 'medium',
+        photoUrl: '',
         description: ''
       },
       filters: {
@@ -158,7 +275,6 @@ createApp({
     };
   },
   computed: {
-    // Похідний відфільтрований масив тварин (перераховується автоматично)
     filteredPets() {
       const searchQuery = this.filters.search.toLowerCase();
 
@@ -177,7 +293,36 @@ createApp({
     }
   },
   methods: {
-    // Клієнтська валідація віку тварини (0..50 років) при введенні
+    // Ініціалізує дані: виконує одноразову міграцію з localStorage в IndexedDB
+    // або завантажує початкові дані, якщо обидва сховища порожні.
+    async initStorage() {
+      try {
+        let items = await getAllItemsFromDB();
+        const isMigrated = localStorage.getItem(LS_MIGRATED_KEY) === 'true';
+
+        if (items.length === 0 && !isMigrated) {
+          const lsItems = loadFromLocalStorage();
+          const seedItems = lsItems.length > 0 ? lsItems : DEFAULT_PETS;
+
+          for (const item of seedItems) {
+            await addItemToDB(item);
+          }
+
+          localStorage.setItem(LS_MIGRATED_KEY, 'true');
+          items = await getAllItemsFromDB();
+        }
+
+        this.pets = items;
+        saveToLocalStorage(this.pets);
+      } catch (error) {
+        console.error('Помилка роботи з IndexedDB:', error);
+        this.storageError =
+          'Локальна база даних IndexedDB недоступна. Використовується резервне збереження в localStorage.';
+        const lsItems = loadFromLocalStorage();
+        this.pets = lsItems.length > 0 ? lsItems : [...DEFAULT_PETS];
+      }
+    },
+
     validateAgeInput(event) {
       const input = event.target;
       if (input.value === '') {
@@ -195,31 +340,54 @@ createApp({
       }
     },
 
-    // Додавання нової тварини з форми в реактивний масив pets
-    addPet() {
+    // Додавання нової тварини з форми у сховище IndexedDB та localStorage
+    async addPet() {
       const speciesCode = this.newPetForm.speciesCode;
       const size = this.newPetForm.size;
-
-      this.pets.push({
-        id: this.nextId++,
+      const newPet = {
+        id: Date.now(),
         name: this.newPetForm.name,
         species: SPECIES_LABELS[speciesCode],
         speciesCode,
         size,
         sizeLabel: SIZE_LABELS[size],
         ageYears: Number(this.newPetForm.ageYears),
-        image: `assets/img/${speciesCode}-placeholder.jpg`,
+        image: this.newPetForm.photoUrl || `assets/img/${speciesCode}-placeholder.jpg`,
         alt: `${SPECIES_LABELS[speciesCode]} — ${this.newPetForm.name}`,
         description: this.newPetForm.description || 'Новий улюбленець у каталозі.'
-      });
+      };
+
+      try {
+        await addItemToDB(newPet);
+        this.pets = await getAllItemsFromDB();
+      } catch (error) {
+        console.error('Помилка додавання в IndexedDB:', error);
+        this.pets.push(newPet);
+      }
+
+      saveToLocalStorage(this.pets);
 
       this.newPetForm = {
         name: '',
         speciesCode: '',
         ageYears: '',
         size: 'medium',
+        photoUrl: '',
         description: ''
       };
+    },
+
+    // Видалення тварини за id з IndexedDB, localStorage та інтерфейсу
+    async deletePet(id) {
+      try {
+        await deleteItemFromDB(id);
+        this.pets = await getAllItemsFromDB();
+      } catch (error) {
+        console.error('Помилка видалення з IndexedDB:', error);
+        this.pets = this.pets.filter(pet => pet.id !== id);
+      }
+
+      saveToLocalStorage(this.pets);
     },
 
     resetFilters() {
@@ -246,7 +414,6 @@ createApp({
       return 'Випадковий собака';
     },
 
-    // Асинхронний запит до Dog CEO API (https://dog.ceo/api/breeds/image/random)
     async loadRandomDog() {
       this.apiLoading = true;
       this.apiError = '';
@@ -290,17 +457,29 @@ createApp({
       }
     },
 
-    addApiDogToCatalog() {
+    // Додавання собаки з Dog CEO API у каталог із збереженням в IndexedDB
+    async addApiDogToCatalog() {
       if (!this.currentApiDog || this.apiDogAdded) return;
 
-      this.pets.push({
-        id: this.nextId++,
+      const petFromApi = {
+        id: Date.now(),
         ...this.currentApiDog
-      });
+      };
+
+      try {
+        await addItemToDB(petFromApi);
+        this.pets = await getAllItemsFromDB();
+      } catch (error) {
+        console.error('Помилка додавання собаки з API в IndexedDB:', error);
+        this.pets.push(petFromApi);
+      }
+
+      saveToLocalStorage(this.pets);
       this.apiDogAdded = true;
     }
   },
-  mounted() {
+  async mounted() {
+    await this.initStorage();
     this.loadRandomDog();
   }
 }).mount('#app');
