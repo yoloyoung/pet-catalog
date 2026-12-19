@@ -1,7 +1,7 @@
 // Практична робота №13 (Варіант №12): SPA та клієнтська маршрутизація (hash-based).
 // Зберігає всі можливості ПР 6–12 (Vue 3, Dog CEO API, localStorage/IndexedDB, Canvas-анімація).
 
-const DOG_API_URL = 'https://dog.ceo/api/breeds/image/random';
+const LOCAL_RANDOM_PET_URL = '/api/pets/random';
 
 // Налаштування localStorage та IndexedDB
 const LS_PETS_KEY = 'petCatalogItems';
@@ -512,38 +512,29 @@ createApp({
       this.apiDogAdded = false;
 
       try {
-        const response = await fetch(DOG_API_URL);
+        const response = await fetch(LOCAL_RANDOM_PET_URL);
         if (!response.ok) {
           throw new Error(`HTTP помилка: ${response.status}`);
         }
 
-        const data = await response.json();
-        if (data.status !== 'success' || typeof data.message !== 'string') {
-          throw new Error(`API повернув некоректний статус: ${data.status}`);
-        }
-
-        const breed = this.extractBreedFromUrl(data.message);
-        const randomAge = Number((Math.random() * 6 + 0.5).toFixed(1));
-        const sizeOptions = ['small', 'medium', 'large'];
-        const randomSize = sizeOptions[Math.floor(Math.random() * sizeOptions.length)];
-
+        const pet = await response.json();
         this.currentApiDog = {
-          breed,
-          name: `${breed} (Гість із API)`,
-          species: SPECIES_LABELS.dog,
-          speciesCode: 'dog',
-          size: randomSize,
-          sizeLabel: SIZE_LABELS[randomSize],
-          ageYears: randomAge,
-          image: data.message,
-          alt: `Собака породи ${breed}`,
-          description: 'Знайдений через зовнішній сервіс Dog CEO API.'
+          breed: pet.species,
+          name: `${pet.name} (Локальний API)`,
+          species: pet.species,
+          speciesCode: pet.speciesCode,
+          size: pet.size,
+          sizeLabel: pet.sizeLabel,
+          ageYears: pet.ageYears,
+          image: pet.image,
+          alt: pet.alt,
+          description: pet.description
         };
       } catch (error) {
         this.currentApiDog = null;
         this.apiError =
-          'Не вдалося завантажити фото собаки. Перевірте підключення до інтернету та натисніть «Оновити».';
-        console.error('Помилка під час запиту до Dog CEO API:', error);
+          'Не вдалося завантажити дані з локального сервера. Переконайтеся, що запущено node server.js.';
+        console.error('Помилка запиту до /api/pets/random:', error);
       } finally {
         this.apiLoading = false;
       }

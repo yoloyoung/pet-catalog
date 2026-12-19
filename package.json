@@ -1,0 +1,24 @@
+{
+  "name": "pet-catalog",
+  "version": "1.0.0",
+  "description": "Навчальний клієнтський вебзастосунок (Варіант №12).\r - **Практична робота №1:** Налаштування середовища та створення базового HTML5-каркаса.\r - **Практична робота №2:** Семантична розмітка HTML5 (`header`, `nav`, `main`, `section`, `article`, `aside`, `footer`) та базова доступність.\r - **Практична робота №3:** Візуалізація структури за допомогою CSS, палітра Варіанта №12 та блокова модель (`box model`).\r - **Практична робота №4:** Адаптивна верстка (Mobile-First, Flexbox, CSS Grid) для мобільного, планшета та десктопа.\r - **Практична робота №5:** Дизайн за чіткими та нечіткими критеріями, типографічна шкала, контрастність WCAG AA та обґрунтування рішень (`DESIGN.md`).\r - **Практична робота №6:** Основи JavaScript (`const`/`let`, масив об'єктів тварин, фільтрація циклом `for...of`, умовна класифікація віку, стрілкова функція 'ageInMonths`) та виведення результатів у консоль (`js/app.js`).\r - **Практична робота №7:** Маніпуляція DOM (`querySelector`, `createElement`, `append`, `remove`, `dataset`, `classList`), динамічний рендер карток тварин у `#pets-list` із класами віку (`young`/`adult`) та оновлення лічильника `#pets-count`.\r - **Практична робота №8:** Обробка подій (`submit`, `input`, `change`), додавання нової тварини без перезавантаження сторінки (`#add-pet-form`), клієнтська валідація віку (`setCustomValidity`) та миттєва фільтрація каталогу за видом (`#species-select`).\r - **Практична робота №9:** Робота з публічним API (`fetch`, `async/await`) на прикладі Dog CEO API (`https://dog.ceo/api/breeds/image/random`), перевірка `response.ok` та `status === 'success'`, стани завантаження й помилки (зокрема режим Offline) та додавання фото в каталог.\r - **Практична робота №10:** Перехід на компонентну архітектуру за допомогою **Vue 3** (CDN без збірки), створення компонента `PetCard` із `props` та локальним реактивним станом `isFavorite` при кліку по картці, декларативний рендер списку через `v-for` та обчислювана фільтрація `computed`.\r - **Практична робота №11:** Локальні сховища даних — резервне збереження у `localStorage` (`JSON.stringify`/`parse` у `try/catch`), асинхронна база **IndexedDB** (`PetCatalogDB`, сховище `pets`, `keyPath: \"id\"`), CRUD-операції (додавання тварини з URL фото та видалення) і одноразова міграція даних.\r - **Практична робота №12:** Анімація на **Canvas API** (`requestAnimationFrame`, `clearRect`, `ctx.save/restore`) — рибки, що плавають по синусоїді, кількість яких динамічно залежить від кількості тварин у каталозі, з кнопкою паузи/старту (`cancelAnimationFrame`).\r - **Практична робота №13:** Перетворення застосунку на **SPA** з клієнтською hash-маршрутизацією (`#/` — каталог, `#/pets/:id` — сторінка деталей тварини, `#/species/:species` — фільтр за видом, обробка 404).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoloyoung/pet-catalog.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yoloyoung/pet-catalog/issues"
+  },
+  "homepage": "https://github.com/yoloyoung/pet-catalog#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
